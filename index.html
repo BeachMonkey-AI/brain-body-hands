@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brain, Body, Hands</title>
-  <meta name="description" content="A taxonomy of LLM agent systems in human-body terms, plus a capability matrix of real agent harnesses.">
+  <meta name="description" content="A taxonomy of LLM agent systems in human-body terms, plus capability matrices of real coding harnesses and always-on agentic harnesses.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2333'/%3E%3Ccircle cx='16' cy='9' r='5' fill='%234fd1c5'/%3E%3Cpath d='M16 15v8M9 18l7-2 7 2M16 23l-4 6M16 23l4 6' stroke='%234fd1c5' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -122,7 +122,10 @@
     <!-- 2. HARNESS MATRIX -->
     <section id="harnesses" class="panel" aria-labelledby="harnesses-title">
       <h2 id="harnesses-title"><span class="num" aria-hidden="true">2</span> Bodies compared: harness capabilities</h2>
-      <p>Real agent harnesses and what they can reach. Select a harness to highlight it and see its details.</p>
+      <p>Two kinds of body: coding harnesses that work on files and code when you call them, and agentic harnesses that stay on and host named agents of their own.</p>
+
+      <h3 class="subhead" id="coding-title">Coding harnesses</h3>
+      <p class="sub-intro">Real agent harnesses and what they can reach. Select a harness to highlight it and see its details.</p>
 
       <p class="scroll-cue" id="scroll-cue"><span aria-hidden="true">&harr;</span> Swipe or scroll sideways to see every column.</p>
       <div class="matrix-scroll" id="matrix-scroll" role="region" aria-labelledby="matrix-caption" tabindex="0">
@@ -197,12 +200,68 @@
       <div class="detail-card" id="detail-card">
         <p class="detail-hint">Select a harness name in the matrix to see its description, capability summary and notes here.</p>
       </div>
+
+      <h3 class="subhead subhead-agentic" id="agentic-title">Agentic harnesses</h3>
+      <p class="sub-intro">Always-on, persistent agent platforms. Instead of waiting for a coding task, they host named agents with their own identity, memory, schedules and channels. Select a platform to highlight it and see its example agents and details.</p>
+
+      <p class="scroll-cue" id="agent-scroll-cue"><span aria-hidden="true">&harr;</span> Swipe or scroll sideways to see every column.</p>
+      <div class="matrix-scroll" id="agent-matrix-scroll" role="region" aria-labelledby="agent-matrix-caption" tabindex="0">
+        <table class="matrix agent-matrix" id="agent-matrix">
+          <caption id="agent-matrix-caption" class="sr-only">Agentic harness capability matrix, approximate as of December 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-harness">Platform</th>
+              <th scope="col" class="col-agents">Example agents</th>
+              <th scope="col" data-cap="memory">Persistent memory</th>
+              <th scope="col" data-cap="schedules">Schedules / routines</th>
+              <th scope="col" data-cap="channels">Messaging channels</th>
+              <th scope="col" data-cap="voice">Voice</th>
+              <th scope="col" data-cap="multi">Multi-agent</th>
+              <th scope="col" data-cap="identity">Own identity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-platform="openclaw">
+              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="openclaw" aria-pressed="false"><span class="h-name">OpenClaw</span><span class="h-vendor">formerly ClawdBot</span></button></th>
+              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">Crockpot</li></ul></td>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-platform="muse">
+              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="muse" aria-pressed="false"><span class="h-name">Muse</span><span class="h-vendor">Muse &rarr; Dot</span></button></th>
+              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">Dot</li></ul></td>
+              <td><span class="v partial">Partial</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-platform="grok-bot">
+              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="grok-bot" aria-pressed="false"><span class="h-name">Grok Bot</span><span class="h-vendor">multi-agent flock</span></button></th>
+              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">Vex <span class="agent-role">chief of staff</span></li><li class="chip agent-chip">Forge <span class="agent-role">dev director</span></li></ul></td>
+              <td><span class="v partial">Partial</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-platform="lindy">
+              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="lindy" aria-pressed="false"><span class="h-name">Lindy</span><span class="h-vendor">approximate</span></button></th>
+              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">User-built assistants</li></ul></td>
+              <td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td>
+            </tr>
+            <tr data-platform="letta">
+              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="letta" aria-pressed="false"><span class="h-name">Letta</span><span class="h-vendor">approximate</span></button></th>
+              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">User-defined stateful agents</li></ul></td>
+              <td><span class="v yes">Yes</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="legend-ref">Values use the same legend as the coding matrix above.</p>
+      <p class="approx-note"><strong>Agentic-harness values are approximate as of December 2026.</strong> These platforms are newer and less documented than the coding harnesses; Lindy and Letta are added as well-known comparison points and are approximate, and anything uncertain is marked Partial or Varies.</p>
+
+      <div class="detail-card" id="agent-detail-card">
+        <p class="detail-hint">Select a platform name in the matrix to see its description, example agents, capability summary and notes here.</p>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>A proof-of-concept based on Zira's guide, "Brain, Body, Hands". Deep link to a harness with <code>#harness=cursor</code> (or any harness id).</p>
+      <p>A proof-of-concept based on Zira's guide, "Brain, Body, Hands". Deep link to a harness with <code>#harness=cursor</code>, an agentic platform with <code>#platform=openclaw</code>, or both with <code>#harness=cursor&amp;platform=openclaw</code>.</p>
     </div>
   </footer>
 

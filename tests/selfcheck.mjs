@@ -126,6 +126,83 @@ test("selection is accessible: live region, detail card, scroll container", () =
   assert.match(css, /:focus-visible/);
 });
 
+test("section 2 has the Coding harnesses and Agentic harnesses sub-headings, in order", () => {
+  const sec = sectionHtml("harnesses");
+  const coding = sec.indexOf(">Coding harnesses</h3>");
+  const agentic = sec.indexOf(">Agentic harnesses</h3>");
+  assert.ok(coding > 0, "Coding harnesses sub-heading");
+  assert.ok(agentic > coding, "Agentic harnesses sub-heading after it");
+  const codingMatrix = sec.indexOf('id="matrix"');
+  const agentMatrix = sec.indexOf('id="agent-matrix"');
+  assert.ok(coding < codingMatrix && codingMatrix < agentic, "coding matrix sits under Coding harnesses");
+  assert.ok(agentic < agentMatrix, "agentic matrix sits under Agentic harnesses");
+});
+
+test("coding matrix harness list is unchanged", () => {
+  assert.deepEqual(rows.map((r) => r.id), Object.keys(REQUIRED_HARNESSES));
+  assert.deepEqual(Object.keys(App.HARNESSES), Object.keys(REQUIRED_HARNESSES));
+});
+
+const REQUIRED_PLATFORMS = {
+  "openclaw": { name: /OpenClaw/, agents: ["Crockpot"] },
+  "muse": { name: /Muse/, agents: ["Dot"] },
+  "grok-bot": { name: /Grok Bot/, agents: ["Vex", "Forge"] }
+};
+const AGENT_COLUMNS = ["Persistent memory", "Schedules / routines", "Messaging channels", "Voice", "Multi-agent", "Own identity"];
+const platformRows = [...html.matchAll(/<tr data-platform="([a-z0-9-]+)">([\s\S]*?)<\/tr>/g)].map((m) => ({ id: m[1], body: m[2] }));
+
+test("agentic platforms OpenClaw, Muse and Grok Bot have toggle rows and example agents", () => {
+  for (const [id, p] of Object.entries(REQUIRED_PLATFORMS)) {
+    const row = platformRows.find((r) => r.id === id);
+    assert.ok(row, `row for ${id}`);
+    assert.match(text(row.body), p.name);
+    assert.match(row.body, new RegExp(`<th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="${id}" aria-pressed="false">`));
+    for (const a of p.agents) {
+      assert.match(row.body, new RegExp(`class="chip agent-chip">${a}\\b`), `${id} shows example agent ${a} in the matrix`);
+      assert.ok(App.PLATFORMS[id].agents.some((x) => x.startsWith(a)), `${id} lists ${a} in app.js`);
+    }
+  }
+  assert.match(text(html), /formerly ClawdBot/);
+  assert.match(text(html), /chief of staff/);
+  assert.match(text(html), /dev director/);
+  const extras = platformRows.filter((r) => !REQUIRED_PLATFORMS[r.id]);
+  assert.ok(extras.length >= 1 && extras.length <= 3, "1 to 3 extra platforms");
+  for (const r of extras) assert.match(text(r.body), /approximate/i, `${r.id} is marked approximate`);
+});
+
+test("agentic capability fields exist in order and every cell is a legend value", () => {
+  const sec = html.slice(html.indexOf('id="agent-matrix"'));
+  const head = sec.slice(sec.indexOf("<thead>"), sec.indexOf("</thead>"));
+  const cols = [...head.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g)].map((m) => m[1].trim());
+  assert.deepEqual(cols, ["Platform", "Example agents", ...AGENT_COLUMNS]);
+  assert.equal(App.AGENT_CAPS.length, AGENT_COLUMNS.length);
+  for (const r of platformRows) {
+    const cells = [...r.body.matchAll(/<td><span class="v (\w+)">(\w+)<\/span><\/td>/g)];
+    assert.equal(cells.length, AGENT_COLUMNS.length, `${r.id} has ${AGENT_COLUMNS.length} cells`);
+    for (const [, cls, val] of cells) {
+      assert.ok(VALUES.includes(val), `${r.id}: ${val} is a legend value`);
+      assert.equal(cls, val.toLowerCase(), `${r.id}: class matches value`);
+    }
+  }
+  assert.deepEqual(Object.keys(App.PLATFORMS).sort(), platformRows.map((r) => r.id).sort());
+  for (const [id, p] of Object.entries(App.PLATFORMS)) {
+    assert.ok(p.name && p.description.length > 20 && p.notes.length > 20 && p.agents.length > 0, `${id} has details`);
+  }
+});
+
+test("agentic values are marked approximate as of December 2026, on the page and in the README", () => {
+  assert.match(text(html), /Agentic-harness values are approximate as of December 2026/i);
+  assert.match(read("README.md"), /agentic-harness values are approximate as of December 2026/i);
+});
+
+test("agentic matrix has its own accessible selection hooks", () => {
+  assert.match(html, /id="agent-detail-card"/);
+  assert.match(html, /class="matrix-scroll"[^>]*id="agent-matrix-scroll"[^>]*role="region"[^>]*tabindex="0"/);
+  assert.match(html, /id="agent-scroll-cue"/);
+  assert.match(html, /<table class="matrix agent-matrix" id="agent-matrix">/, "reuses the matrix highlight styles");
+  assert.match(appJs, /#agent-matrix/);
+});
+
 test("no leftover creature, appendage or colony code", () => {
   const banned = /octopus|crab|fish|tentacle|pincer|colony|mycelium|rules\.js|window\.BBH/i;
   for (const f of SHIPPED) assert.doesNotMatch(read(f), banned, `${f} has leftovers`);
