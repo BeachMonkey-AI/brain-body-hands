@@ -369,12 +369,12 @@ test("brain panel: chips for every family, a status badge and a note", () => {
 });
 
 test("deep links: harness, platform, both, the muse alias and plain anchors", () => {
-  assert.deepEqual(App.parseHash("#harness=cursor", ""), { harness: "cursor", platform: null, aliased: false });
-  assert.deepEqual(App.parseHash("#platform=openclaw", ""), { harness: null, platform: "openclaw", aliased: false });
-  assert.deepEqual(App.parseHash("#harness=cursor&platform=openclaw", ""), { harness: "cursor", platform: "openclaw", aliased: false });
-  assert.deepEqual(App.parseHash("#platform=muse", ""), { harness: null, platform: "meta-muse", aliased: true });
-  assert.deepEqual(App.parseHash("#harness=nope&platform=nope", ""), { harness: null, platform: null, aliased: false });
-  assert.deepEqual(App.parseHash("", "?harness=codex-cli"), { harness: "codex-cli", platform: null, aliased: false });
+  assert.deepEqual(App.parseHash("#harness=cursor", ""), { harness: "cursor", platform: null, aliased: false, tip: null });
+  assert.deepEqual(App.parseHash("#platform=openclaw", ""), { harness: null, platform: "openclaw", aliased: false, tip: null });
+  assert.deepEqual(App.parseHash("#harness=cursor&platform=openclaw", ""), { harness: "cursor", platform: "openclaw", aliased: false, tip: null });
+  assert.deepEqual(App.parseHash("#platform=muse", ""), { harness: null, platform: "meta-muse", aliased: true, tip: null });
+  assert.deepEqual(App.parseHash("#harness=nope&platform=nope", ""), { harness: null, platform: null, aliased: false, tip: null });
+  assert.deepEqual(App.parseHash("", "?harness=codex-cli"), { harness: "codex-cli", platform: null, aliased: false, tip: null });
   assert.equal(App.parseHash("#body", ""), null, "the skip-link anchor leaves selections alone");
   for (const id of ALL_BODIES) {
     const key = REQUIRED_HARNESSES[id] ? "harness" : "platform";
@@ -383,28 +383,29 @@ test("deep links: harness, platform, both, the muse alias and plain anchors", ()
   assert.match(html, /#harness=cursor&amp;platform=openclaw/, "footer documents the combined link");
 });
 
-test("no leftover creature, grip or colony code (the octopus returns only as a body type)", () => {
-  const banned = /crab|fish|tentacle|pincer|colony|mycelium|grip|fumble|rules\.js|window\.BBH/i;
+test("no leftover creature or grip code (octopus bodies appear only in the agentic and colony figures)", () => {
+  const banned = /crab|fish|tentacle|pincer|grip|fumble|rules\.js|window\.BBH/i;
   for (const f of SHIPPED) assert.doesNotMatch(read(f), banned, `${f} has leftovers`);
   assert.ok(!existsSync(join(root, "rules.js")), "rules.js removed");
   const octopus = [...html.matchAll(/octopus/gi)].map((m) => m.index);
-  const agentic = sectionHtml("body");
-  const figStart = html.indexOf('id="body-type-agentic"');
-  const figEnd = html.indexOf("</figure>", figStart);
-  assert.ok(octopus.length > 0 && octopus.every((i) => i > figStart && i < figEnd), "octopus only in the agentic body-type figure");
-  assert.ok(agentic.includes('id="body-type-agentic"'));
+  const inFigure = (i, id) => {
+    const s = html.indexOf(`id="${id}"`);
+    return i > s && i < html.indexOf("</figure>", s);
+  };
+  assert.ok(octopus.length > 0 && octopus.every((i) => inFigure(i, "body-type-agentic") || inFigure(i, "body-type-colony")), "octopus only in the agentic and colony figures");
   assert.doesNotMatch(appJs + css, /octopus/i, "no octopus logic in app.js or styles.css");
 });
 
-test("section 1 introduces the two body types with accessible figures, before the matrices", () => {
+test("section 1 introduces the three body types with accessible figures, before the matrices", () => {
   const sec = sectionHtml("body");
-  const types = sec.indexOf(">Two body types</h3>");
+  const types = sec.indexOf(">Three body types</h3>");
   assert.ok(types > 0 && types < sec.indexOf(">Coding harnesses</h3>"), "body types come before the coding matrix");
-  for (const [type, name, title] of [["simple", "Simple chat body", /human figure with two arms/], ["agentic", "Fully agentic body", /octopus with many arms/]]) {
+  assert.ok(sec.indexOf('id="body-type-simple"') < sec.indexOf('id="body-type-agentic"') && sec.indexOf('id="body-type-agentic"') < sec.indexOf('id="body-type-colony"'), "simple, agentic, colony in order");
+  for (const [type, name, title] of [["simple", "Simple chat body", /human figure that listens with its ears, answers with its mouth/], ["agentic", "Fully agentic body", /octopus with many arms/], ["colony", "Colony", /octopus bodies linked by a mycelial mesh network/]]) {
     const start = sec.indexOf(`id="body-type-${type}"`);
     assert.ok(start > 0, `${type} figure`);
     const fig = sec.slice(start, sec.indexOf("</figure>", start));
-    assert.match(fig, new RegExp(`<svg class="bt-figure"[^>]*role="img"[^>]*aria-labelledby="bt-${type}-title bt-${type}-desc"`), `${type} svg is an accessible image`);
+    assert.match(fig, new RegExp(`<svg class="bt-figure[^"]*"[^>]*role="img"[^>]*aria-labelledby="bt-${type}-title bt-${type}-desc"`), `${type} svg is an accessible image`);
     assert.match(fig, new RegExp(`<title id="bt-${type}-title">[^<]*</title>`));
     assert.match(fig, title);
     assert.match(fig, new RegExp(`<h4 class="bt-name">${name}</h4>`));
@@ -412,10 +413,139 @@ test("section 1 introduces the two body types with accessible figures, before th
   const simple = text(sec.slice(sec.indexOf('id="body-type-simple"'), sec.indexOf('id="body-type-agentic"')));
   assert.match(simple, /you ask/);
   assert.match(simple, /it answers/);
-  const agentic = sec.slice(sec.indexOf('id="body-type-agentic"'));
+  const agentic = sec.slice(sec.indexOf('id="body-type-agentic"'), sec.indexOf('id="body-type-colony"'));
   for (const arm of ["shell", "files", "browser", "MCP", "schedules", "sub-agents"]) assert.match(agentic, new RegExp(`<text class="bt-label"[^>]*>${arm}</text>`), `octopus arm ${arm}`);
-  assert.match(css, /\.body-types\s*\{[^}]*grid-template-columns/);
+  assert.match(css, /\.body-types\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/, "three figures side by side on wide screens");
   assert.match(css, /@media \(max-width: 860px\)[\s\S]*?\.body-types\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/, "figures stack on mobile");
+  assert.match(css, /\.bt-figure\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/, "figures scale down to fit 390px");
+});
+
+const figureHtml = (type) => {
+  const start = html.indexOf(`id="body-type-${type}"`);
+  return html.slice(start, html.indexOf("</figure>", start));
+};
+
+test("simple chat figure talks with its head: ears, mouth, chat bubbles and two standard tools", () => {
+  const fig = figureHtml("simple");
+  const svg = fig.slice(fig.indexOf("<svg"), fig.indexOf("</svg>"));
+  assert.equal([...svg.matchAll(/<ellipse class="bt-ear"/g)].length, 2, "two ears");
+  assert.match(svg, /<path class="bt-mouth" d="[^"]+"/, "a mouth");
+  assert.match(svg, /<g class="bt-bubble">[\s\S]*?<rect[\s\S]*?<rect/, "chat bubble motif near the head");
+  assert.match(svg, /class="bt-wave"/, "sound waves into the ear");
+  assert.match(svg, /<g class="bt-tool">\s*<circle[^>]*\/>\s*<path[^>]*\/>\s*<rect/, "magnifying glass and a document in its hands");
+  for (const label of ["you ask", "it answers", "web search", "file upload"]) assert.match(svg, new RegExp(`<text class="bt-label"[^>]*>${label}</text>`), label);
+  assert.match(svg, /<desc id="bt-simple-desc">[^<]*ear[^<]*mouth[^<]*magnifying glass for web search[^<]*document for file upload/);
+  assert.match(text(fig), /listens with its ears and answers with its mouth/);
+  for (const cls of ["bt-ear", "bt-mouth", "bt-wave", "bt-tool"]) assert.match(css, new RegExp(`\\.${cls}\\b`), `${cls} styled`);
+});
+
+test("colony figure: several small agentic bodies over a mycelial mesh", () => {
+  const fig = figureHtml("colony");
+  const svg = fig.slice(fig.indexOf("<svg"), fig.indexOf("</svg>"));
+  assert.match(svg, /<svg class="bt-figure bt-colony"/);
+  const heads = svg.slice(svg.indexOf('<g class="bt-head">'), svg.indexOf("</g>", svg.indexOf('<g class="bt-head">')));
+  assert.ok([...heads.matchAll(/<ellipse/g)].length >= 3, "at least three bodies");
+  assert.match(svg, /<g class="bt-mesh">[\s\S]*?<path/, "mesh network");
+  assert.match(svg, /<g class="bt-node">[\s\S]*?<circle/, "mesh nodes");
+  assert.ok(svg.indexOf('class="bt-mesh"') < svg.indexOf('class="bt-head"'), "mesh drawn behind the bodies");
+  assert.match(svg, /<desc id="bt-colony-desc">[^<]*shared memory and messages/);
+  assert.match(text(fig), /\bColony\b/);
+  assert.match(text(fig), /multi-agent/);
+  assert.match(css, /\.bt-mesh path/);
+});
+
+test("coding harnesses are a sub-label inside the fully agentic type, not a fourth type", () => {
+  const fig = figureHtml("agentic");
+  const sub = fig.match(/<p class="bt-sub" id="bt-sub-coding">([\s\S]*?)<\/p>/);
+  assert.ok(sub, "coding sub-label under the agentic figure");
+  assert.match(text(sub[1]), /Coding harnesses/);
+  assert.match(text(sub[1]), /agentic body specialized for code: its arms hold dev tools \(editor, shell, git, tests\)/);
+  assert.equal([...html.matchAll(/<figure class="body-type"/g)].length, 3, "exactly three body-type figures");
+  assert.match(css, /\.bt-sub\b/);
+});
+
+// Colony members, from the Multi-agent column of the agentic matrix and the sources behind it.
+const EXPECTED_COLONY = { openclaw: "yes", hermes: "yes", "grok-bot": "yes", letta: "yes", dots: "partial" };
+
+test("colony membership follows the Multi-agent column, with Dots as Partial", () => {
+  assert.deepEqual(App.COLONY, EXPECTED_COLONY);
+  const multi = AGENT_COLUMNS.indexOf("Multi-agent");
+  for (const [id, level] of Object.entries(App.COLONY)) {
+    assert.equal(App.BODY_TYPES[id], "agentic", `${id} is an agentic body`);
+    const cell = EXPECTED_AGENTIC[id][multi];
+    assert.equal(level === "yes" ? "Yes" : "Partial", cell, `${id} colony level matches its Multi-agent cell`);
+  }
+  for (const [id, cells] of Object.entries(EXPECTED_AGENTIC)) {
+    if (cells[multi] === "Yes") assert.ok(App.COLONY[id], `${id} has Multi-agent = Yes, so it is in the colony`);
+    if (cells[multi] === "Varies") assert.ok(!App.COLONY[id], `${id} is not confirmed, so it is not in the colony`);
+  }
+  assert.ok(!App.COLONY.lindy, "Lindy's multi-agent support is not confirmed");
+  const start = html.indexOf('id="bt-list-colony"');
+  const list = html.slice(start, html.indexOf("</ul>", start));
+  const items = [...list.matchAll(/<button type="button" class="type-btn" data-kind="platform" data-body="([a-z0-9-]+)" aria-pressed="false">([\s\S]*?)<\/button>/g)];
+  assert.deepEqual(items.map((m) => m[1]).sort(), Object.keys(EXPECTED_COLONY).sort(), "colony list matches COLONY");
+  for (const [, id, body] of items) {
+    assert.equal(/class="btype partial">Partial</.test(body), App.COLONY[id] === "partial", `${id} Partial marker`);
+  }
+  assert.deepEqual(App.COLONY_LABELS, { yes: "Colony", partial: "Colony: Partial" });
+  assert.match(appJs, /btype colony/, "detail card shows a colony badge");
+  assert.match(css, /\.btype\.colony/);
+});
+
+// Every Partial / Varies pill in the three tables, keyed "<row id>:<column id>".
+const tipKeysIn = (tableId, rowRe, cols) => {
+  const start = html.indexOf(`id="${tableId}"`);
+  const table = html.slice(start, html.indexOf("</table>", start));
+  const keys = [];
+  for (const m of table.matchAll(rowRe)) {
+    const cells = [...m[2].matchAll(/<td>([\s\S]*?)<\/td>/g)].map((c) => c[1]);
+    assert.equal(cells.length, cols.length, `${m[1]} cell count in #${tableId}`);
+    cells.forEach((c, i) => { if (/class="(?:v (?:partial|varies)|choice varies)"/.test(c)) keys.push(`${m[1]}:${cols[i]}`); });
+  }
+  return keys;
+};
+const PILL_KEYS = [
+  ...tipKeysIn("matrix", /<tr data-harness="([a-z0-9-]+)">([\s\S]*?)<\/tr>/g, App.CAPS.map((c) => c.id)),
+  ...tipKeysIn("agent-matrix", /<tr data-platform="([a-z0-9-]+)">([\s\S]*?)<\/tr>/g, App.AGENT_CAPS.map((c) => c.id)),
+  ...tipKeysIn("brain-matrix", /<tr data-kind="(?:harness|platform)" data-body="([a-z0-9-]+)">([\s\S]*?)<\/tr>/g, ["choice", ...FAMILIES])
+];
+
+test("every Partial and Varies pill in all three tables has a pop-up explanation, and Yes/No have none", () => {
+  assert.ok(PILL_KEYS.length >= 50, `found ${PILL_KEYS.length} pills`);
+  for (const key of PILL_KEYS) {
+    const tip = App.TIPS[key];
+    assert.ok(typeof tip === "string" && tip.length > 25, `${key} has an explanation`);
+    assert.doesNotMatch(tip, /\d+\.\d/, `${key} avoids version numbers`);
+  }
+  assert.deepEqual(Object.keys(App.TIPS).sort(), [...PILL_KEYS].sort(), "no explanations for Yes/No or missing cells");
+  for (const key of ["claude-desktop:headless", "copilot-ide:headless", "dots:multi", "codex-cli:gui", "grok-build:gemini", "letta:voice"]) assert.ok(PILL_KEYS.includes(key), key);
+  assert.match(App.TIPS["dots:multi"], /more dots per person are described as future/);
+  assert.match(App.TIPS["copilot-ide:headless"], /Copilot coding agent on GitHub/);
+});
+
+test("pill pop-ups are accessible, unclipped and work by hover, focus, tap and Esc", () => {
+  assert.match(html, /<div id="pill-tip" class="pill-tip" role="tooltip" hidden><\/div>/);
+  assert.ok(html.indexOf('id="pill-tip"') > html.indexOf("</main>"), "rendered outside the scroll containers");
+  assert.match(css, /\.pill-tip\s*\{[^}]*position:\s*fixed/, "fixed position so matrix scrollers cannot clip it");
+  assert.match(css, /\.pill-tip\s*\{[^}]*max-width:\s*min\(320px, calc\(100vw - 16px\)\)/, "fits a 390px viewport");
+  assert.match(appJs, /setAttribute\("tabindex", "0"\)/, "pills become focusable");
+  assert.match(appJs, /setAttribute\("aria-describedby", "pill-tip"\)/);
+  for (const ev of ["mouseenter", "mouseleave", "focus", "blur", "click", "pointerdown"]) assert.match(appJs, new RegExp(`addEventListener\\("${ev}"`), `${ev} handler`);
+  assert.match(appJs, /e\.key === "Escape" && hideTip\(\)/, "Esc closes it");
+  assert.match(appJs, /vw - tw - 8/, "clamped inside the viewport");
+  assert.match(css, /\.has-tip\b/, "visual cue on pills with details");
+});
+
+test("deep link #tip=<row>:<column> opens a pop-up and is documented", () => {
+  assert.equal(App.parseHash("#tip=cursor:headless", "").tip, "cursor:headless");
+  assert.equal(App.parseHash("#tip=cursor%3Aheadless", "").tip, "cursor:headless");
+  assert.equal(App.parseHash("#harness=cursor&tip=dots:multi", "").harness, "cursor");
+  assert.equal(App.parseHash("#harness=cursor&tip=dots:multi", "").tip, "dots:multi");
+  assert.equal(App.parseHash("#tip=cursor:file", "").tip, null, "Yes cells have no pop-up");
+  assert.equal(App.parseHash("#tip=nope", "").tip, null);
+  for (const key of PILL_KEYS) assert.equal(App.parseHash(`#tip=${key}`, "").tip, key);
+  assert.match(read("README.md"), /#tip=<row-id>:<cap-id>/);
+  assert.match(html, /#tip=cursor:headless/);
 });
 
 test("every harness and platform has a body type, shown under its figure and in the detail card", () => {

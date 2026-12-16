@@ -214,6 +214,22 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; backgrou
 .subhead-agentic { margin-top: 32px; padding-top: 0; }
 .legend-ref { margin: 10px 0 0; font-size: 0.88rem; color: var(--muted); }
 
+/* ---------- Pop-ups on Partial / Varies pills ---------- */
+.has-tip { cursor: help; text-decoration: underline dotted rgba(8, 24, 35, 0.7); text-underline-offset: 2px; }
+.has-tip::after { content: "i"; content: "i" / ""; display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; margin-left: 4px; border-radius: 50%; font-size: 0.72em; font-style: italic; font-weight: 800; background: rgba(8, 24, 35, 0.75); color: var(--text); text-decoration: none; vertical-align: 1px; }
+.has-tip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.has-tip.tip-open { box-shadow: 0 0 0 2px var(--focus); }
+.tip-hint { margin: 10px 0 0; font-size: 0.88rem; color: var(--muted); }
+.tip-hint .v { cursor: default; }
+.pill-tip {
+  position: fixed; left: 0; top: 0; z-index: 50; width: max-content; max-width: min(320px, calc(100vw - 16px));
+  padding: 10px 12px; border-radius: 10px; background: #0a1e2c; color: var(--text); border: 1px solid var(--accent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); font-size: 0.86rem; line-height: 1.4; white-space: normal; text-align: left;
+}
+.pill-tip[hidden] { display: none; }
+.pill-tip-title { display: block; margin-bottom: 3px; color: #c9fff8; font-size: 0.8rem; }
+.pill-tip-body { display: block; }
+
 .tax + .subhead { margin-top: 22px; }
 
 /* ---------- Brain: choice badges, chips, brain table ---------- */
@@ -275,7 +291,10 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; backgrou
 .btype.partial { background: var(--partial); color: var(--ink); }
 .detail-type { margin: 0 0 8px; }
 
-.body-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.btype.colony { background: rgba(227, 207, 166, 0.18); color: var(--quote); border-color: var(--quote); }
+.btype.colony-partial { border-style: dashed; }
+
+.body-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
 .body-type {
   margin: 0; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(8, 24, 35, 0.45);
   display: flex; flex-direction: column; gap: 8px; min-width: 0; transition: border-color 0.18s, box-shadow 0.18s;
@@ -284,7 +303,16 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; backgrou
 .bt-figure { width: 100%; height: auto; max-width: 420px; margin: 0 auto; display: block; }
 .bt-figure .bt-line path, .bt-figure .bt-line circle { fill: none; stroke: var(--text); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .bt-figure .bt-bubble rect { fill: rgba(79, 209, 197, 0.12); stroke: var(--accent); stroke-width: 2; }
-.bt-figure .bt-turn { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round; stroke-linejoin: round; }
+.bt-figure .bt-bubble path { fill: rgba(79, 209, 197, 0.12); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.bt-figure .bt-wave { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.bt-figure .bt-ear { fill: var(--surface-2); stroke: var(--text); stroke-width: 4; }
+.bt-figure .bt-dot { fill: var(--text); }
+.bt-figure .bt-mouth { fill: var(--accent); stroke: var(--text); stroke-width: 3; stroke-linejoin: round; }
+.bt-figure .bt-tool circle, .bt-figure .bt-tool rect { fill: rgba(245, 189, 74, 0.14); stroke: var(--tools); stroke-width: 4; }
+.bt-figure .bt-tool path { fill: none; stroke: var(--tools); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.bt-colony .bt-arm path { stroke-width: 6; }
+.bt-figure .bt-mesh path { fill: none; stroke: var(--quote); stroke-width: 2; stroke-linecap: round; opacity: 0.85; }
+.bt-figure .bt-node circle { fill: var(--quote); }
 .bt-figure .bt-arm path { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; }
 .bt-figure .bt-arm-back path { stroke: var(--accent-deep); stroke-width: 7; }
 .bt-figure .bt-head ellipse { fill: var(--accent-deep); stroke: var(--accent); stroke-width: 3; }
@@ -295,6 +323,8 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; backgrou
 .bt-name { margin: 0; font-size: 1.05rem; color: var(--text); }
 .bt-sum { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .bt-list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.bt-sub { margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; color: var(--muted); background: rgba(79, 209, 197, 0.07); border-left: 3px solid var(--accent); }
+.bt-sub-tag { display: inline-block; margin-right: 4px; color: var(--accent); font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .bt-static { padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; color: var(--muted); border: 1px dashed var(--line); }
 .type-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600;

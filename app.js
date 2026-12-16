@@ -165,8 +165,9 @@
     "letta": multi(ALL, "Model-agnostic: Claude, GPT, Gemini, Grok, Mistral, DeepSeek, local models and more, switchable at any time.")
   };
 
-  // Body type per harness or platform: simple (turn-based chat, two arms), agentic (autonomous,
+  // Body type per harness or platform: simple (turn-based chat: ears, mouth and two basic tools), agentic (autonomous,
   // many arms: shell, files, browser, MCP, schedules, sub-agents) or partial (offers both a plain chat and an agent mode).
+  // Coding harnesses are agentic bodies specialized for code. Colony membership is listed separately in COLONY.
   var BODY_TYPE_LABELS = { simple: "Simple chat body", agentic: "Fully agentic body", partial: "Partial: chat and agent" };
   var BODY_TYPES = {
     "claude-cli": "agentic",
@@ -188,36 +189,101 @@
     "letta": "agentic"
   };
 
+  // Colony: agentic bodies that coordinate with other agents through shared memory or messaging.
+  // Only bodies whose Multi-agent cell is Yes or Partial and whose sources describe it.
+  // "yes" = documented multi-agent orchestration, "partial" = limited or partly announced.
+  var COLONY = {
+    "openclaw": "yes",  // multiple isolated agents, each with its own workspace, routed by bindings
+    "hermes": "yes",    // spawns isolated subagents for parallel work
+    "grok-bot": "yes",  // Bots work together as a multi-agent flock
+    "letta": "yes",     // shared memory across agents, agent-to-agent messaging and subagents
+    "dots": "partial"   // parallel background agents, but more dots per person are described as future
+  };
+  var COLONY_LABELS = { yes: "Colony", partial: "Colony: Partial" };
+
+  // Hover / focus / tap explanations for every Partial and Varies pill in the three tables.
+  // Key: "<row id>:<column id>". Column ids are CAPS / AGENT_CAPS ids, or "choice" and the
+  // BRAIN_FAMILIES ids in the brain table. Drawn from the notes above and the sources behind them.
+  var UNKNOWN = "Depends on plan, setup or version; not confirmed from the vendor's docs.";
+  var TIPS = {
+    // Coding harnesses
+    "claude-cli:browser": "No built-in browser. It reaches the web through web fetch and search tools, or through a browser MCP server.",
+    "claude-code:browser": "No built-in browser. It reaches the web through web fetch and search tools, or through a browser MCP server.",
+    "claude-code:gui": "Terminal first. The official VS Code extension adds a graphical chat panel.",
+    "claude-code:voice": "Voice input depends on version and setup.",
+    "claude-desktop:file": "File edits depend on the folders you connect and on Claude Code inside the app.",
+    "claude-desktop:shell": "Shell access depends on Claude Code inside the app and on your settings.",
+    "claude-desktop:headless": "No headless command line, but Cowork cloud and scheduled tasks keep running unattended.",
+    "copilot-ide:browser": "Limited or indirect, for example through an MCP server or an extension. " + UNKNOWN,
+    "copilot-ide:headless": "The IDE is interactive. Headless work happens in the separate Copilot coding agent on GitHub.",
+    "copilot-ide:voice": "Depends on the editor, plan, setup or version; not confirmed for every editor.",
+    "copilot-cli:browser": "Limited or indirect, for example through an MCP server. " + UNKNOWN,
+    "cursor:headless": "The editor is interactive. Background and cloud agents and a CLI run work beyond the editor.",
+    "codex-cli:browser": "Limited or indirect, for example through an MCP server. " + UNKNOWN,
+    "codex-cli:gui": "The CLI is terminal only. The Codex IDE extension and the ChatGPT desktop app are sibling GUIs.",
+    "codex-cli:voice": "Voice depends on the CLI build and session.",
+    "gemini-cli:browser": "No browser control. Built-in web fetch and search tools read the web.",
+    // Agentic harnesses
+    "openclaw:voice": "Voice depends on how you set it up, for example which chat app or voice plugin you connect.",
+    "meta-muse:schedules": "Schedules were not confirmed from Meta's product page.",
+    "meta-muse:multi": "Multi-agent work was not confirmed from Meta's product page.",
+    "meta-muse:identity": "A separate agent identity was not confirmed from Meta's product page.",
+    "dots:multi": "A dot runs background agents in parallel, but more dots per person are described as future.",
+    "lindy:multi": "The docs opened neither confirm nor rule out multiple agents working together.",
+    "letta:channels": "No built-in messaging channels; they come through the API and integrations you set up.",
+    "letta:voice": "Voice comes through the API and integrations you set up, not a built-in voice mode.",
+    // Brain options per body
+    "grok-build:gemini": "Gemini is only documented for auto-review, not as a model you pick to drive the agent.",
+    "grok-build:other": "Other vendors' models depend on what a team admin enables; not confirmed beyond Grok, Claude and GPT.",
+    "windsurf:grok": "Grok was not confirmed in the Windsurf models docs.",
+    "hermes:gemini": "Hermes runs any model through OpenRouter or your own endpoint, but Gemini was not confirmed by name.",
+    "hermes:grok": "Hermes runs any model through OpenRouter or your own endpoint, but Grok was not confirmed by name."
+  };
+
+  // Bodies whose vendor does not name its models: every brain-table pill is Varies for the same reason.
+  Object.keys(BRAINS).forEach(function (id) {
+    var b = BRAINS[id];
+    if (b.choice !== "varies") return;
+    TIPS[id + ":choice"] = b.note + " So the brain choice is not confirmed.";
+    BRAIN_FAMILIES.forEach(function (f) {
+      TIPS[id + ":" + f.id] = b.note + " So whether it runs " + (f.id === "other" ? "other models" : f.name) + " is not confirmed.";
+    });
+  });
+
   function choiceLabel(b) {
     if (b.choice === "locked") return "Locked to " + b.vendor;
     if (b.choice === "multi") return "Multi-model";
     return "Varies";
   }
 
-  // Deep links: "#harness=<id>", "#platform=<id>" or both, joined with "&". Returns null for plain anchors such as "#body".
-  // Unknown ids come back as null; the old "muse" platform id maps to "meta-muse".
+  // Deep links: "#harness=<id>", "#platform=<id>" and "#tip=<row id>:<column id>", joined with "&".
+  // Returns null for plain anchors such as "#body". Unknown ids come back as null; the old "muse"
+  // platform id maps to "meta-muse".
   function parseHash(hash, search) {
     if (hash && hash.indexOf("=") < 0) return null;
     var src = (hash || "") + "&" + (search || "");
-    var pick = function (key) {
-      var m = new RegExp("(?:^|[#&?])" + key + "=([a-z0-9-]+)").exec(src);
+    try { src = decodeURIComponent(src); } catch (e) { /* keep the raw string */ }
+    var pick = function (key, pattern) {
+      var m = new RegExp("(?:^|[#&?])" + key + "=(" + (pattern || "[a-z0-9-]+") + ")").exec(src);
       return m ? m[1] : null;
     };
     var harness = pick("harness");
     var platform = pick("platform");
+    var tip = pick("tip", "[a-z0-9-]+:[a-z0-9-]+");
     var aliased = !!(platform && PLATFORM_ALIASES[platform]);
     if (aliased) platform = PLATFORM_ALIASES[platform];
     return {
       harness: harness && HARNESSES[harness] ? harness : null,
       platform: platform && PLATFORMS[platform] ? platform : null,
-      aliased: aliased
+      aliased: aliased,
+      tip: tip && TIPS[tip] ? tip : null
     };
   }
 
   var api = {
     CAPS: CAPS, HARNESSES: HARNESSES, AGENT_CAPS: AGENT_CAPS, PLATFORMS: PLATFORMS, PLATFORM_ALIASES: PLATFORM_ALIASES,
     BRAIN_FAMILIES: BRAIN_FAMILIES, BRAINS: BRAINS, choiceLabel: choiceLabel, parseHash: parseHash,
-    BODY_TYPES: BODY_TYPES, BODY_TYPE_LABELS: BODY_TYPE_LABELS
+    BODY_TYPES: BODY_TYPES, BODY_TYPE_LABELS: BODY_TYPE_LABELS, COLONY: COLONY, COLONY_LABELS: COLONY_LABELS, TIPS: TIPS
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
@@ -326,6 +392,10 @@
       if (t) {
         var tp = text("p", "detail-type");
         tp.appendChild(text("span", "btype " + t, BODY_TYPE_LABELS[t]));
+        if (COLONY[id]) {
+          tp.appendChild(document.createTextNode(" "));
+          tp.appendChild(text("span", "btype colony" + (COLONY[id] === "partial" ? " colony-partial" : ""), COLONY_LABELS[COLONY[id]]));
+        }
         card.appendChild(tp);
       }
       card.appendChild(text("p", "detail-desc", h.description));
@@ -373,7 +443,8 @@
       if (!opts.silent) {
         if (id) {
           var parts = summarize(id).map(function (g) { return g.value + ": " + g.caps.join(", "); });
-          announce(cfg.data[id].name + " selected. Body type: " + BODY_TYPE_LABELS[BODY_TYPES[id]] + ". Brain: " + brainSentence(id) + " " + parts.join(". ") + ".");
+          var colony = COLONY[id] ? ", also " + COLONY_LABELS[COLONY[id]] : "";
+          announce(cfg.data[id].name + " selected. Body type: " + BODY_TYPE_LABELS[BODY_TYPES[id]] + colony + ". Brain: " + brainSentence(id) + " " + parts.join(". ") + ".");
         } else {
           announce(cfg.cleared);
         }
@@ -418,11 +489,12 @@
       var m = matrices[b.getAttribute("data-kind")];
       b.setAttribute("aria-pressed", String(!!(m && m.selected === b.getAttribute("data-body"))));
     });
-    // Highlight the figure of the body type that drives the brain panel (both for Partial).
+    // Highlight the figures of the body types that drive the brain panel (simple and agentic for Partial, plus the colony).
     var type = lastBody ? BODY_TYPES[lastBody.id] : null;
     $$(".body-type[data-type]").forEach(function (f) {
       var t = f.getAttribute("data-type");
-      f.classList.toggle("is-active", !!type && (type === t || type === "partial"));
+      var on = t === "colony" ? !!(lastBody && COLONY[lastBody.id]) : !!type && (type === t || type === "partial");
+      f.classList.toggle("is-active", on);
     });
 
     var panel = $("#brain-panel");
@@ -487,6 +559,131 @@
   $$(".bt-list").forEach(function (list) { arrowKeys($$(".type-btn", list), clearKind); });
   setupCue("#brain-matrix-scroll", "#brain-scroll-cue");
 
+  // ---------- Pop-ups on Partial and Varies pills ----------
+  // One shared role="tooltip" element, positioned fixed so the scrollable matrix containers never clip it.
+  var tipEl = $("#pill-tip");
+  var tipState = { pill: null, pinned: false, timer: 0 };
+  var BRAIN_COLS = [{ id: "choice", label: "brain choice" }].concat(BRAIN_FAMILIES.map(function (f) {
+    return { id: f.id, label: f.id === "other" ? "other models" : f.name };
+  }));
+
+  // Mark every Partial / Varies pill that has an explanation: focusable, with a cue and a key.
+  function tagPills(tableSel, rowAttr, cols) {
+    var table = $(tableSel);
+    if (!table) return;
+    $$("tbody tr[" + rowAttr + "]", table).forEach(function (tr) {
+      var id = tr.getAttribute(rowAttr);
+      var body = HARNESSES[id] || PLATFORMS[id];
+      $$("td", tr).forEach(function (td, i) {
+        var pill = $(".v.partial, .v.varies, .choice.varies", td);
+        var col = cols[i];
+        if (!pill || !col || !TIPS[id + ":" + col.id]) return;
+        pill.classList.add("has-tip");
+        pill.setAttribute("tabindex", "0");
+        pill.setAttribute("data-tip", id + ":" + col.id);
+        pill.setAttribute("data-tip-title", body.name + " · " + col.label + ": " + pill.textContent.trim());
+      });
+    });
+  }
+
+  function placeTip() {
+    var pill = tipState.pill;
+    if (!pill) return;
+    var r = pill.getBoundingClientRect();
+    if (!r.width && !r.height) { hideTip(); return; }
+    var vw = document.documentElement.clientWidth;
+    var vh = window.innerHeight;
+    var tw = tipEl.offsetWidth;
+    var th = tipEl.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, vw - tw - 8));
+    var top = r.top - th - 10;
+    var side = "above";
+    if (top < 8) { top = Math.min(r.bottom + 10, vh - th - 8); side = "below"; }
+    tipEl.style.left = Math.round(left) + "px";
+    tipEl.style.top = Math.round(Math.max(8, top)) + "px";
+    tipEl.setAttribute("data-side", side);
+  }
+
+  function showTip(pill, pinned) {
+    if (!tipEl) return;
+    window.clearTimeout(tipState.timer);
+    if (tipState.pill && tipState.pill !== pill) {
+      tipState.pill.removeAttribute("aria-describedby");
+      tipState.pill.classList.remove("tip-open");
+    }
+    var same = tipState.pill === pill;
+    tipState.pill = pill;
+    tipState.pinned = !!pinned || (same && tipState.pinned);
+    tipEl.innerHTML = "";
+    tipEl.appendChild(text("strong", "pill-tip-title", pill.getAttribute("data-tip-title")));
+    tipEl.appendChild(text("span", "pill-tip-body", TIPS[pill.getAttribute("data-tip")]));
+    tipEl.style.left = "0px";
+    tipEl.style.top = "0px";
+    tipEl.hidden = false;
+    pill.setAttribute("aria-describedby", "pill-tip");
+    pill.classList.add("tip-open");
+    placeTip();
+  }
+
+  function hideTip() {
+    window.clearTimeout(tipState.timer);
+    if (!tipState.pill) return false;
+    tipState.pill.removeAttribute("aria-describedby");
+    tipState.pill.classList.remove("tip-open");
+    tipState.pill = null;
+    tipState.pinned = false;
+    tipEl.hidden = true;
+    return true;
+  }
+
+  // Short delay so the pointer can move from the pill onto the pop-up.
+  function hideSoon() {
+    window.clearTimeout(tipState.timer);
+    tipState.timer = window.setTimeout(function () { if (!tipState.pinned) hideTip(); }, 150);
+  }
+
+  tagPills("#matrix", "data-harness", CAPS);
+  tagPills("#agent-matrix", "data-platform", AGENT_CAPS);
+  tagPills("#brain-matrix", "data-body", BRAIN_COLS);
+
+  if (tipEl) {
+    $$(".has-tip[data-tip]").forEach(function (pill) {
+      pill.addEventListener("mouseenter", function () { showTip(pill, false); });
+      pill.addEventListener("mouseleave", hideSoon);
+      pill.addEventListener("focus", function () { showTip(pill, false); });
+      pill.addEventListener("blur", function () { if (tipState.pill === pill) hideTip(); });
+      // Tap or click pins the pop-up open; a second tap closes it.
+      pill.addEventListener("click", function () {
+        if (tipState.pill === pill && tipState.pinned) hideTip();
+        else showTip(pill, true);
+      });
+    });
+    tipEl.addEventListener("mouseenter", function () { window.clearTimeout(tipState.timer); });
+    tipEl.addEventListener("mouseleave", hideSoon);
+    // Keep focus on the pill when the pop-up itself is pressed.
+    tipEl.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    // Tapping anywhere else closes it.
+    document.addEventListener("pointerdown", function (e) {
+      var t = e.target;
+      if (!tipState.pill || tipEl.contains(t) || (t.closest && t.closest(".has-tip[data-tip]"))) return;
+      hideTip();
+    });
+    // Esc closes it first; a second Esc reaches the selection handlers.
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && hideTip()) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    window.addEventListener("scroll", placeTip, { passive: true, capture: true });
+    window.addEventListener("resize", placeTip);
+  }
+
+  // Deep link "#tip=<row id>:<column id>" opens one pop-up, e.g. for screenshots.
+  function showLinkedTip(key) {
+    var pill = key ? $('[data-tip="' + key + '"]') : null;
+    if (!pill) return;
+    if (pill.scrollIntoView) pill.scrollIntoView({ block: "center", inline: "center" });
+    showTip(pill, true);
+  }
+
   function fromHash() {
     // Plain anchors such as #body (the skip link) leave the selections alone.
     var link = parseHash(window.location.hash, window.location.search);
@@ -496,6 +693,7 @@
     if (matrices.harness) matrices.harness.select(link.harness, { silent: true, fromHash: true });
     // An old alias in the hash is rewritten to the current id.
     if (link.aliased) syncHash();
+    showLinkedTip(link.tip);
   }
   window.addEventListener("hashchange", fromHash);
   fromHash();

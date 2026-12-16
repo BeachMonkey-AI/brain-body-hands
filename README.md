@@ -10,16 +10,17 @@ It's plain HTML, CSS and JavaScript with no build step, backend, CDN, external f
 | --- | --- |
 | `index.html` | Page structure, the three sections, both capability matrices and the brain table (all cell values live here) |
 | `styles.css` | Visual design, responsive layout, highlight styles, brain chips, reduced-motion rules |
-| `app.js` | Harness and platform descriptions and notes, brain availability per body, selection, detail cards, brain panel, live announcements, scroll cues and deep links. Also loads in Node via `require` for the tests |
+| `app.js` | Harness and platform descriptions and notes, brain availability per body, body types and colony membership, pill pop-up texts and behaviour, selection, detail cards, brain panel, live announcements, scroll cues and deep links. Also loads in Node via `require` for the tests |
 | `tests/selfcheck.mjs` | Headless self-check |
 
 ## Sections
 
-1. **The body: pick a harness.** Opens with the taxonomy row *Body → Agent harness* (runs the loop, holds permissions, reaches files, shells and apps), then the two body types and two selectable matrices:
-   - **Two body types.** Two inline SVG figures (accessible images with a title and description), side by side on wide screens and stacked on mobile:
-     - **Simple chat body**: a human figure with two arms, turn based (you ask, it answers). Listed under it: plain chat in any chat app, plus the bodies that also have a plain chat mode.
-     - **Fully agentic body**: an octopus whose arms are labelled shell, files, browser, MCP, schedules and sub-agents; it works autonomously.
-     - Every harness and platform has a body type: Claude CLI, Claude Code, Copilot CLI, Cursor, Codex CLI, Gemini CLI, Grok Build, Windsurf and all agentic platforms are **fully agentic**; the Claude desktop app and GitHub Copilot (IDE) are **Partial** (they offer both a plain chat and an agent mode) and are listed under both figures. The names under each figure are buttons that select that body, the detail card shows a body-type badge, and the figure for the selected body's type is highlighted.
+1. **The body: pick a harness.** Opens with the taxonomy row *Body → Agent harness* (runs the loop, holds permissions, reaches files, shells and apps), then the three body types and two selectable matrices:
+   - **Three body types.** Three inline SVG figures (accessible images with a title and description), side by side on wide screens and stacked on mobile (no sideways page scroll at 390px):
+     - **Simple chat body**: a human figure whose head is the chat interface. It listens with its ears (a "you ask" chat bubble with sound waves going into one ear) and answers with its mouth (an "it answers" bubble), one turn at a time. Its two hands hold standard chat tools: a magnifying glass for web search and a document for file upload. Listed under it: plain chat in any chat app, plus the bodies that also have a plain chat mode.
+     - **Fully agentic body**: an octopus whose arms are labelled shell, files, browser, MCP, schedules and sub-agents; it works autonomously. A sub-label marks the **coding harnesses** as an agentic body specialized for code, whose arms hold dev tools (editor, shell, git, tests). They are not a separate body type.
+     - **Colony**: three small octopus bodies over a mycelial mesh network that carries shared memory and messages, standing for multi-agent systems. Listed only where the agentic matrix's Multi-agent cell and its sources support it: OpenClaw (multiple isolated agents routed by bindings), Hermes (isolated subagents for parallel work), Grok Bot (Bots that work together as a flock) and Letta (agents that share memory and message each other, plus subagents), with Dots marked **Partial** (parallel background agents, but more dots per person are described as future). Lindy (multi-agent not confirmed) and Meta (Muse) (Varies) are not listed.
+     - Every harness and platform has a body type: Claude CLI, Claude Code, Copilot CLI, Cursor, Codex CLI, Gemini CLI, Grok Build, Windsurf and all agentic platforms are **fully agentic**; the Claude desktop app and GitHub Copilot (IDE) are **Partial** (they offer both a plain chat and an agent mode) and are listed under both the simple and the agentic figure. Colony members also appear under the colony figure. The names under each figure are buttons that select that body, the detail card shows a body-type badge (plus a **Colony** or **Colony: Partial** badge), and the figures for the selected body's types are highlighted.
    - **Coding harnesses.** Columns: file edit, shell, browser, MCP, headless/CI, desktop GUI, voice, memory. Harnesses: Claude CLI (`claude -p`, headless), Claude Code, the Claude desktop app, GitHub Copilot (IDE), Copilot CLI, Cursor, OpenAI Codex CLI, Gemini CLI, Grok Build and Windsurf. A legend sits below it.
    - **Agentic harnesses.** Always-on, persistent agent platforms. Columns: persistent memory, schedules/routines, messaging channels, voice, multi-agent, own identity. Platforms: OpenClaw (formerly Clawdbot, then Moltbot), Hermes (Nous Research's open-source Hermes Agent), Meta (Muse) from Meta, Dots from OpenAI, Grok Bot, Lindy (approximate) and Letta (approximate). Lindy and Letta are well-known comparison points.
 2. **The brain: models for the chosen body.** Opens with the taxonomy row *Brain → LLM model* (reasoning, planning, language). A brain panel shows the selected body, a badge (**Locked to &lt;vendor&gt;**, **Multi-model** or **Varies**) and one chip per model family (Claude, GPT, Gemini, Grok, other models): available families are highlighted, unavailable ones are greyed out and struck through, unconfirmed ones are dashed, and every chip also says its state in text. A note explains that you can swap the brain only where the body lets you. Below it, the **Brain options per body** table lists every body and the families it can run.
@@ -55,6 +56,16 @@ The coding matrix is **approximate as of December 2026**. The **agentic-harness 
 
 In the brain table, Yes means the family is offered, No means it is not (the body is locked to another vendor), and Varies means it was not confirmed.
 
+### Pill pop-ups
+
+Every **Partial** and **Varies** pill in the coding matrix, the agentic matrix and the brain table (including the Varies brain-choice badges) has a short pop-up that says why that cell is Partial or Varies for that product, drawn from the notes and sources behind the tables. Where the reason is not known it says so (depends on plan, setup or version). Yes and No pills have none. The texts live in `TIPS` in `app.js`, keyed `<row-id>:<cap-id>`.
+
+- Pills with a pop-up show a dotted underline and a small "i" mark.
+- Mouse: hover a pill (the pop-up stays while the pointer moves onto it); click pins it open.
+- Keyboard: the pills are focusable (`tabindex="0"`); focusing one shows its pop-up, Esc closes it.
+- Touch: tap a pill to open it, tap it again or anywhere else to close it.
+- One shared `role="tooltip"` element is linked with `aria-describedby` while open. It is fixed-positioned outside the scrollable tables, so it is never clipped, and it is kept inside the viewport.
+
 ## Interactions
 
 - Every row is always shown. Each harness or platform name is a toggle button (`aria-pressed`). Click, tap, or press Enter or Space to select it; select it again to clear the selection.
@@ -68,6 +79,7 @@ In the brain table, Yes means the family is offered, No means it is not (the bod
 - Deep links: `index.html#harness=<id>` preselects a coding harness, `index.html#platform=<id>` preselects an agentic platform, and `#harness=<id>&platform=<id>` does both (the harness then drives the brain panel). The hash follows the selections. Plain anchors such as the skip link's `#body` leave selections alone.
   - Harness ids: `claude-cli`, `claude-code`, `claude-desktop`, `copilot-ide`, `copilot-cli`, `cursor`, `codex-cli`, `gemini-cli`, `grok-build`, `windsurf`.
   - Platform ids: `openclaw`, `hermes`, `meta-muse`, `dots`, `grok-bot`, `lindy`, `letta`. The old id `muse` still works as an alias for `meta-muse` and is rewritten in the hash.
+  - `#tip=<row-id>:<cap-id>` opens one pill pop-up on load, for screenshots, scrolling the pill into view. Row ids are the harness and platform ids above. Cap ids: `file`, `shell`, `browser`, `mcp`, `headless`, `gui`, `voice`, `memory` (coding matrix); `memory`, `schedules`, `channels`, `voice`, `multi`, `identity` (agentic matrix); `choice`, `claude`, `gpt`, `gemini`, `grok`, `other` (brain table). Examples: `#tip=cursor:headless`, `#tip=dots:multi`, `#tip=grok-build:gemini`. It combines with selections, e.g. `#platform=dots&tip=dots:multi`. Only Partial and Varies cells have a pop-up; other keys are ignored.
 
 ## Run locally
 
@@ -87,14 +99,17 @@ The self-check uses `node:test` to verify:
 - each section's taxonomy row with its icon, terms and examples, and that the one excluded tool example appears nowhere in the shipped files
 - the lock-in line is present and the old line claiming any model can be swapped into any body is gone
 - the "Coding harnesses" and "Agentic harnesses" sub-headings in section 1, each above its matrix
-- the two body types before the matrices: both figures present as accessible SVG images (human with two arms; octopus with labelled arms), every harness and platform has a body type, each is listed under the right figure (Partial under both), and the detail card and announcement show it
+- the three body types before the matrices, as accessible SVG images that stack on mobile: the simple chat figure (two ears, a mouth, chat bubbles and sound waves, a magnifying glass for web search and a document for file upload, with the you ask / it answers labels), the agentic octopus with labelled arms and its coding-harness sub-label (no fourth type), and the colony figure (three bodies drawn over a mycelial mesh with nodes)
+- every harness and platform has a body type, each is listed under the right figure (Partial under both), and the detail card and announcement show it
+- colony membership: it matches the agentic Multi-agent column (every Yes is in, Varies is out, Dots is Partial, Lindy is out), the colony list matches the data with the right Partial markers, and the colony badge is styled
+- a pop-up explanation for every Partial and Varies pill in all three tables (and none for Yes/No), the tooltip's accessibility and positioning hooks (role, `aria-describedby`, focusable pills, hover, focus, tap, tap-elsewhere and Esc handlers, fixed position, viewport clamping) and the `#tip=` deep link
 - the Hermes row, its verified cells and its brain data
 - every coding harness and agentic platform has a row with a toggle button, plus a description and notes in `app.js`
 - the matrix columns, one legend value per cell, and every cell matching the verified values
 - the corrected descriptions and notes (Grok Build, Gemini CLI, Copilot, Codex, Claude desktop, Windsurf, OpenClaw lineage, Dots from OpenAI, Meta (Muse) from Meta)
 - brain availability per body: Claude bodies locked to Anthropic, Codex CLI to OpenAI, Gemini CLI to Google, Cursor and Copilot multi-model, and the rest as listed above, with no version numbers in the notes
 - the brain table mirrors that data row for row, and the brain panel has a chip per model family with available and unavailable styles
-- deep links: `#harness=`, `#platform=`, both together, the `muse` alias, unknown ids and plain anchors
+- deep links: `#harness=`, `#platform=`, `#tip=`, combinations, the `muse` alias, unknown ids and plain anchors
 - the "approximate as of December 2026" notes on the page and in this README
 - the accessibility hooks: live region, detail cards, focusable scroll regions, scroll cues, selection and dimming styles, focus styles
-- no leftover code from earlier versions (the octopus appears only as the agentic body-type figure), no external http(s) assets, relative asset paths, the inline SVG favicon, the responsive viewport and reduced-motion rules
+- no leftover code from earlier versions (octopus bodies appear only in the agentic and colony figures), no external http(s) assets, relative asset paths, the inline SVG favicon, the responsive viewport and reduced-motion rules

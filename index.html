@@ -52,31 +52,46 @@
         </div>
       </div>
 
-      <h3 class="subhead" id="body-types-title">Two body types</h3>
-      <p class="sub-intro">Bodies come in two broad types. A simple chat body takes turns with you. A fully agentic body has many more arms and keeps working on its own. Products that offer both a plain chat and an agent mode are marked <span class="btype partial">Partial</span> and listed under both. Select a name to select that body.</p>
+      <h3 class="subhead" id="body-types-title">Three body types</h3>
+      <p class="sub-intro">Bodies come in three broad types. A simple chat body takes turns with you. A fully agentic body has many more arms and keeps working on its own. A colony is many agentic bodies joined by a shared mesh so they can work together. Products that offer both a plain chat and an agent mode, or only part of a colony, are marked <span class="btype partial">Partial</span> and listed under each type that applies. Select a name to select that body.</p>
 
       <div class="body-types">
         <figure class="body-type" id="body-type-simple" data-type="simple">
           <svg class="bt-figure" viewBox="0 0 380 230" role="img" aria-labelledby="bt-simple-title bt-simple-desc" focusable="false">
-            <title id="bt-simple-title">Simple chat body: a human figure with two arms</title>
-            <desc id="bt-simple-desc">One arm holds the question you ask, the other holds the answer it gives back. It works in turns.</desc>
-            <g class="bt-line">
-              <circle cx="190" cy="52" r="22"/>
-              <path d="M190 74v78M190 152l-28 58M190 152l28 58"/>
-              <path d="M190 98c-22 6-40 18-58 30M190 98c22 6 40 18 58 30"/>
-            </g>
+            <title id="bt-simple-title">Simple chat body: a human figure that listens with its ears, answers with its mouth and holds two basic tools</title>
+            <desc id="bt-simple-desc">Chat bubbles show the chat interface: you ask into its ear, it answers from its mouth, one turn at a time. One hand holds a magnifying glass for web search, the other a document for file upload.</desc>
             <g class="bt-bubble">
-              <rect x="22" y="118" width="110" height="38" rx="12"/>
-              <rect x="248" y="118" width="110" height="38" rx="12"/>
+              <rect x="10" y="20" width="112" height="38" rx="12"/>
+              <path d="M110 58l12 14 4-14"/>
+              <rect x="254" y="64" width="116" height="38" rx="12"/>
+              <path d="M256 76l-36 8 36 8"/>
             </g>
-            <text class="bt-label" x="77" y="142" text-anchor="middle">you ask</text>
-            <text class="bt-label" x="303" y="142" text-anchor="middle">it answers</text>
-            <path class="bt-turn" d="M110 178c40 30 120 30 160 0M262 172l8 6-9 5"/>
+            <text class="bt-label" x="66" y="44" text-anchor="middle">you ask</text>
+            <text class="bt-label" x="312" y="88" text-anchor="middle">it answers</text>
+            <path class="bt-wave" d="M134 54q6 10 0 20M142 50q9 14 0 28"/>
+            <g class="bt-line">
+              <circle cx="190" cy="62" r="30"/>
+              <path d="M190 92v68M190 160l-28 54M190 160l28 54"/>
+              <path d="M190 112c-20 8-40 18-58 30M190 112c20 8 40 18 58 30"/>
+            </g>
+            <ellipse class="bt-ear" cx="157" cy="64" rx="7" ry="12"/>
+            <ellipse class="bt-ear" cx="223" cy="64" rx="7" ry="12"/>
+            <circle class="bt-dot" cx="179" cy="56" r="3.5"/>
+            <circle class="bt-dot" cx="201" cy="56" r="3.5"/>
+            <path class="bt-mouth" d="M177 74q13 16 26 0z"/>
+            <g class="bt-tool">
+              <circle cx="112" cy="164" r="15"/>
+              <path d="M122 153l12-13"/>
+              <rect x="250" y="146" width="30" height="38" rx="3"/>
+              <path d="M265 176v-18M258 165l7-7 7 7"/>
+            </g>
+            <text class="bt-label" x="96" y="206" text-anchor="middle">web search</text>
+            <text class="bt-label" x="284" y="206" text-anchor="middle">file upload</text>
             <text class="bt-small" x="190" y="226" text-anchor="middle">one turn at a time</text>
           </svg>
           <figcaption>
             <h4 class="bt-name">Simple chat body</h4>
-            <p class="bt-sum">Two arms, turn based: you ask, it answers. General work in a chat window, no tools of its own beyond what the chat offers.</p>
+            <p class="bt-sum">Its head is the chat interface: it listens with its ears and answers with its mouth, one turn at a time. Its two hands hold a couple of standard tools, such as web search and file upload.</p>
             <ul class="bt-list" id="bt-list-simple" aria-label="Simple chat bodies">
               <li class="bt-static">Plain chat in any chat app</li>
               <li><button type="button" class="type-btn" data-kind="harness" data-body="claude-desktop" aria-pressed="false">Claude desktop app <span class="btype partial">Partial</span></button></li>
@@ -117,6 +132,7 @@
           <figcaption>
             <h4 class="bt-name">Fully agentic body</h4>
             <p class="bt-sum">Many arms: shell, files, browser, MCP, schedules and sub-agents. Give it a goal and it plans, uses tools and keeps going without waiting for each turn.</p>
+            <p class="bt-sub" id="bt-sub-coding"><span class="bt-sub-tag">Coding harnesses</span> An agentic body specialized for code: its arms hold dev tools (editor, shell, git, tests). Claude CLI through Windsurf below are this kind.</p>
             <ul class="bt-list" id="bt-list-agentic" aria-label="Fully agentic bodies">
               <li><button type="button" class="type-btn" data-kind="harness" data-body="claude-cli" aria-pressed="false">Claude CLI</button></li>
               <li><button type="button" class="type-btn" data-kind="harness" data-body="claude-code" aria-pressed="false">Claude Code</button></li>
@@ -135,6 +151,52 @@
               <li><button type="button" class="type-btn" data-kind="platform" data-body="grok-bot" aria-pressed="false">Grok Bot</button></li>
               <li><button type="button" class="type-btn" data-kind="platform" data-body="lindy" aria-pressed="false">Lindy</button></li>
               <li><button type="button" class="type-btn" data-kind="platform" data-body="letta" aria-pressed="false">Letta</button></li>
+            </ul>
+          </figcaption>
+        </figure>
+
+        <figure class="body-type" id="body-type-colony" data-type="colony">
+          <svg class="bt-figure bt-colony" viewBox="0 0 380 230" role="img" aria-labelledby="bt-colony-title bt-colony-desc" focusable="false">
+            <title id="bt-colony-title">Colony: three small octopus bodies linked by a mycelial mesh network</title>
+            <desc id="bt-colony-desc">Each agentic body reaches down into a shared mesh, like fungal threads under a forest, that carries shared memory and messages between them so they can coordinate.</desc>
+            <g class="bt-mesh">
+              <path d="M42 112Q50 148 80 166M64 122Q70 150 80 166M96 122Q90 150 80 166M118 112Q110 148 80 166"/>
+              <path d="M152 112Q160 148 190 166M174 122Q180 150 190 166M206 122Q200 150 190 166M228 112Q220 148 190 166"/>
+              <path d="M262 112Q270 148 300 166M284 122Q290 150 300 166M316 122Q310 150 300 166M338 112Q330 148 300 166"/>
+              <path d="M80 166Q135 150 190 166Q245 150 300 166M80 166Q120 196 190 194Q260 196 300 166M190 166v28"/>
+              <path d="M58 180l-14 10M110 178l6 14M150 186l-8 12M232 186l8 12M270 178l-6 14M322 180l14 10M190 194l-10 12M190 194l10 12"/>
+            </g>
+            <g class="bt-node">
+              <circle cx="80" cy="166" r="5"/>
+              <circle cx="190" cy="166" r="5"/>
+              <circle cx="300" cy="166" r="5"/>
+              <circle cx="190" cy="194" r="7"/>
+            </g>
+            <g class="bt-arm">
+              <path d="M64 84c-6 14-18 18-22 28M74 90c-2 16-10 22-10 32M86 90c2 16 10 22 10 32M96 84c6 14 18 18 22 28"/>
+              <path d="M174 84c-6 14-18 18-22 28M184 90c-2 16-10 22-10 32M196 90c2 16 10 22 10 32M206 84c6 14 18 18 22 28"/>
+              <path d="M284 84c-6 14-18 18-22 28M294 90c-2 16-10 22-10 32M306 90c2 16 10 22 10 32M316 84c6 14 18 18 22 28"/>
+            </g>
+            <g class="bt-head">
+              <ellipse cx="80" cy="64" rx="28" ry="26"/>
+              <ellipse cx="190" cy="64" rx="28" ry="26"/>
+              <ellipse cx="300" cy="64" rx="28" ry="26"/>
+            </g>
+            <circle class="bt-eye" cx="71" cy="66" r="3.5"/><circle class="bt-eye" cx="89" cy="66" r="3.5"/>
+            <circle class="bt-eye" cx="181" cy="66" r="3.5"/><circle class="bt-eye" cx="199" cy="66" r="3.5"/>
+            <circle class="bt-eye" cx="291" cy="66" r="3.5"/><circle class="bt-eye" cx="309" cy="66" r="3.5"/>
+            <text class="bt-label" x="190" y="24" text-anchor="middle">many agents</text>
+            <text class="bt-small" x="190" y="226" text-anchor="middle">shared memory and messages</text>
+          </svg>
+          <figcaption>
+            <h4 class="bt-name">Colony</h4>
+            <p class="bt-sum">Many agentic bodies linked by a mycelial mesh underneath: shared memory and messaging let them split up work, run in parallel and hand results to each other. Listed only where public sources describe multi-agent orchestration (the Multi-agent column of the agentic matrix).</p>
+            <ul class="bt-list" id="bt-list-colony" aria-label="Colony bodies">
+              <li><button type="button" class="type-btn" data-kind="platform" data-body="openclaw" aria-pressed="false">OpenClaw</button></li>
+              <li><button type="button" class="type-btn" data-kind="platform" data-body="hermes" aria-pressed="false">Hermes</button></li>
+              <li><button type="button" class="type-btn" data-kind="platform" data-body="grok-bot" aria-pressed="false">Grok Bot</button></li>
+              <li><button type="button" class="type-btn" data-kind="platform" data-body="letta" aria-pressed="false">Letta</button></li>
+              <li><button type="button" class="type-btn" data-kind="platform" data-body="dots" aria-pressed="false">Dots <span class="btype partial">Partial</span></button></li>
             </ul>
           </figcaption>
         </figure>
@@ -211,6 +273,7 @@
         <li><span class="v varies">Varies</span> Depends on version, plan or setup, or not confirmed.</li>
         <li><span class="v no">No</span> Not offered.</li>
       </ul>
+      <p class="tip-hint">Every <span class="v partial has-tip">Partial</span> and <span class="v varies has-tip">Varies</span> pill in the tables has a short explanation: hover it, tab to it or tap it. Esc or a tap elsewhere closes it.</p>
       <p class="approx-note"><strong>Approximate as of December 2026.</strong> These products change quickly; check each vendor's documentation before relying on a cell.</p>
 
       <div class="detail-card" id="detail-card">
@@ -468,10 +531,11 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>A proof-of-concept based on Zira's guide, "Brain, Body, Hands". Deep link to a coding harness with <code>#harness=cursor</code>, an agentic platform with <code>#platform=openclaw</code>, or both with <code>#harness=cursor&amp;platform=openclaw</code>.</p>
+      <p>A proof-of-concept based on Zira's guide, "Brain, Body, Hands". Deep link to a coding harness with <code>#harness=cursor</code>, an agentic platform with <code>#platform=openclaw</code>, or both with <code>#harness=cursor&amp;platform=openclaw</code>. Open a pill's explanation with <code>#tip=cursor:headless</code>.</p>
     </div>
   </footer>
 
+  <div id="pill-tip" class="pill-tip" role="tooltip" hidden></div>
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="app.js"></script>
