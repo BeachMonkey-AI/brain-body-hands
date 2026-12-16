@@ -4,178 +4,210 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brain, Body, Hands</title>
-  <meta name="description" content="An interactive model of LLM agent systems: the brain thinks, the body reaches, the hands hold the tools.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2333'/%3E%3Cellipse cx='16' cy='12' rx='9' ry='8' fill='%23a868e0'/%3E%3Cpath d='M9 18q-3 6-5 10M13 19q-1 5-3 9M16 20v9M19 19q1 5 3 9M23 18q3 6 5 10' stroke='%23a868e0' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="A taxonomy of LLM agent systems in human-body terms, plus a capability matrix of real agent harnesses.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2333'/%3E%3Ccircle cx='16' cy='9' r='5' fill='%234fd1c5'/%3E%3Cpath d='M16 15v8M9 18l7-2 7 2M16 23l-4 6M16 23l4 6' stroke='%234fd1c5' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#brain">Skip to the model</a>
+  <a class="skip-link" href="#taxonomy">Skip to the content</a>
 
   <header class="site-header">
     <div class="wrap">
-      <p class="eyebrow">An interactive model of LLM agent systems</p>
+      <p class="eyebrow">A field guide to LLM agent systems</p>
       <h1>Brain, Body, Hands</h1>
-      <p class="summary">The LLM is the brain that thinks, the harness is the body that reaches, and tools are the hands it holds. Many of them together grow into a colony.</p>
+      <p class="summary">An agent is a <strong>brain</strong> (the LLM that reasons), a <strong>body</strong> (the harness that acts) and the <strong>tools</strong> its hands hold (the skills it can use). Swap the brain and the thinking changes; swap the body and what the agent can reach changes.</p>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="workbench">
 
-      <!-- 1. BRAIN -->
-      <section id="brain" class="panel" aria-labelledby="brain-title">
-        <h2 id="brain-title"><span class="num" aria-hidden="true">1</span> The brain</h2>
-        <p>The LLM thinks, but it can't touch anything on its own. Brains are interchangeable. Pick one to mount in the harness.</p>
-        <div class="chip-row" role="group" aria-label="Choose the brain (LLM)">
-          <button type="button" class="brain-btn" data-brain="gpt" aria-pressed="false"><span class="dot" aria-hidden="true"></span>GPT</button>
-          <button type="button" class="brain-btn" data-brain="claude" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Claude</button>
-          <button type="button" class="brain-btn" data-brain="gemini" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Gemini</button>
-          <button type="button" class="brain-btn" data-brain="grok" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Grok</button>
-          <button type="button" class="brain-btn" data-brain="llama" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Llama</button>
-        </div>
-        <p class="reach-note" id="reach-note">Installed: Claude. Reach unchanged.</p>
-        <blockquote class="quote">Swap GPT for Claude, Gemini, Grok or Llama and the reasoning changes, but what the agent can reach doesn't, because reach belongs to the body.</blockquote>
-      </section>
+    <!-- 1. TAXONOMY -->
+    <section id="taxonomy" class="panel" aria-labelledby="taxonomy-title">
+      <h2 id="taxonomy-title"><span class="num" aria-hidden="true">1</span> The taxonomy</h2>
+      <p>Each part of a human maps to a part of an agent, and to the skill it brings.</p>
 
-      <!-- 2. BODY -->
-      <section id="body" class="panel" aria-labelledby="body-title">
-        <h2 id="body-title"><span class="num" aria-hidden="true">2</span> The body</h2>
-        <p>The harness is the body. Same brain, different body, different results.</p>
-        <div class="body-row" role="group" aria-label="Choose the body (harness)">
-          <button type="button" class="body-btn" data-body="octopus" aria-pressed="true">
-            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="24" cy="17" rx="13" ry="12" class="ic-oct"/><path d="M14 26 q-6 10 -9 16 M19 28 q-2 9 -5 15 M24 29 v15 M29 28 q2 9 5 15 M34 26 q6 10 9 16" class="ic-tent"/></svg>
-            <span class="body-name">Octopus</span>
-            <span class="body-sub">Rich agent harness</span>
-          </button>
-          <button type="button" class="body-btn" data-body="crab" aria-pressed="false">
-            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="24" cy="30" rx="14" ry="9" class="ic-crab"/><path d="M11 28 q-6 -6 -5 -16 M37 28 q6 -6 5 -16" class="ic-arm"/><path d="M3 12 q3 -8 7 -2 l-3 3 z M45 12 q-3 -8 -7 -2 l3 3 z" class="ic-claw"/></svg>
-            <span class="body-name">Crab</span>
-            <span class="body-sub">Specialized, locked down</span>
-          </button>
-          <button type="button" class="body-btn" data-body="fish" aria-pressed="false">
-            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="21" cy="24" rx="15" ry="9" class="ic-fish"/><path d="M35 24 l10 -8 v16 z" class="ic-fish"/><circle cx="13" cy="22" r="1.8" class="ic-eye"/></svg>
-            <span class="body-name">Fish</span>
-            <span class="body-sub">Bare chat window</span>
-          </button>
-        </div>
-        <p class="body-tagline" id="body-tagline">Rich agent harness: eight tentacles, mixed fingers and pincers.</p>
-        <div class="info-panel" id="info-panel">
-          <p class="info-hint">Hover, tap or tab to a tentacle, pincer or fin to see what it can grasp.</p>
-        </div>
-        <blockquote class="quote">Put the same brain in a fish and it can only describe the work. Put it in an octopus and it can do the work.</blockquote>
-      </section>
-
-      <!-- Specimen stage: the current brain + body + held tools -->
-      <figure class="stage-wrap" id="stage-wrap" aria-labelledby="stage-caption">
-        <div class="stage" id="stage" data-body="octopus">
-          <svg id="stage-svg" viewBox="0 0 600 520" role="group" aria-label="The agent: brain mounted in its body">
-            <defs>
-              <radialGradient id="g-octo" cx="40%" cy="35%" r="70%">
-                <stop offset="0%" stop-color="#c58bf0"/>
-                <stop offset="100%" stop-color="#7a3fb8"/>
-              </radialGradient>
-              <radialGradient id="g-crab" cx="45%" cy="30%" r="75%">
-                <stop offset="0%" stop-color="#f08a5d"/>
-                <stop offset="100%" stop-color="#a8371c"/>
-              </radialGradient>
-              <radialGradient id="g-fish" cx="35%" cy="35%" r="75%">
-                <stop offset="0%" stop-color="#7cc8f2"/>
-                <stop offset="100%" stop-color="#2a6fa8"/>
-              </radialGradient>
-              <radialGradient id="g-brain" cx="50%" cy="40%" r="60%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.65"/>
-              </radialGradient>
-            </defs>
-            <g id="body-layer"></g>
-            <g id="tool-layer"></g>
-          </svg>
-          <div class="drop-hint" id="drop-hint" hidden>Drop or click to hand it to the body</div>
-        </div>
-        <figcaption id="stage-caption" class="stage-caption">Claude in an octopus. Holding nothing yet.</figcaption>
-      </figure>
-
-      <!-- 3. HANDS -->
-      <section id="hands" class="panel" aria-labelledby="hands-title">
-        <h2 id="hands-title"><span class="num" aria-hidden="true">3</span> The hands</h2>
-        <p>Plugins and tools are things the body holds. A body can only hold what its tentacles can grip. Drag a tool onto the body, or pick one and press <strong>Hand it to the body</strong>.</p>
-        <div class="tool-palette" role="group" aria-label="Tool palette">
-          <button type="button" class="tool-btn" data-tool="mcp" draggable="true" aria-pressed="false">
-            <span class="tool-badge" aria-hidden="true">MCP</span>
-            <span class="tool-text"><span class="tool-name">MCP server</span><span class="tool-detail">Calendar, email, CRM</span></span>
-          </button>
-          <button type="button" class="tool-btn" data-tool="files" draggable="true" aria-pressed="false">
-            <span class="tool-badge" aria-hidden="true">FILE</span>
-            <span class="tool-text"><span class="tool-name">File access / code execution</span><span class="tool-detail">Read, write, run</span></span>
-          </button>
-          <button type="button" class="tool-btn" data-tool="search" draggable="true" aria-pressed="false">
-            <span class="tool-badge" aria-hidden="true">WEB</span>
-            <span class="tool-text"><span class="tool-name">Web search</span><span class="tool-detail">Search API</span></span>
-          </button>
-          <button type="button" class="tool-btn" data-tool="webapp" draggable="true" aria-pressed="false">
-            <span class="tool-badge" aria-hidden="true">APP</span>
-            <span class="tool-text"><span class="tool-name">Web app with no API</span><span class="tool-detail">Screen clicks only</span></span>
-          </button>
-        </div>
-        <div class="place-row">
-          <button type="button" class="action-btn primary" id="place-btn" disabled>Hand it to the body</button>
-          <button type="button" class="action-btn" id="clear-btn" disabled>Remove all tools</button>
-        </div>
-        <div class="held" aria-labelledby="held-title">
-          <h3 id="held-title">Held tools</h3>
-          <ul id="held-list" class="held-list"><li class="held-empty">Nothing held yet.</li></ul>
+      <div class="tax" role="list">
+        <div class="tax-head" aria-hidden="true">
+          <span>Human term</span><span></span><span>Agent term</span><span>Examples</span>
         </div>
 
-        <h3>Grip table</h3>
-        <div class="table-scroll">
-          <table class="grip-table" id="grip-table">
-            <caption class="sr-only">How each body grips each tool</caption>
-            <thead><tr><th scope="col">Tool</th><th scope="col" data-col="octopus">Octopus</th><th scope="col" data-col="crab">Crab</th><th scope="col" data-col="fish">Fish</th></tr></thead>
-            <tbody id="grip-tbody"></tbody>
-          </table>
+        <!-- Brain -->
+        <div class="tax-row tax-brain" role="listitem" id="tax-brain">
+          <div class="tax-human">
+            <svg class="tax-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path d="M24 9v31M24 9c-2-3-8-3-9 1-4 0-6 4-4 7-3 2-3 7 0 9-1 4 2 8 6 7 1 3 5 4 7 1M24 9c2-3 8-3 9 1 4 0 6 4 4 7 3 2 3 7 0 9 1 4-2 8-6 7-1 3-5 4-7 1M17 17c2 0 3 2 3 4M31 17c-2 0-3 2-3 4M16 29c2-1 4 0 4 2M32 29c-2-1-4 0-4 2"/>
+            </svg>
+            <div><h3 class="tax-term">Brain</h3><p class="tax-skill">Thinks</p></div>
+          </div>
+          <div class="tax-arrow" aria-hidden="true">&rarr;</div>
+          <div class="tax-agent">
+            <p class="tax-agent-term"><span class="sr-only">Agent term: </span>LLM model</p>
+            <p class="tax-skill">Reasoning, planning, language</p>
+          </div>
+          <ul class="tax-examples" aria-label="Brain examples">
+            <li class="chip">GPT</li>
+            <li class="chip">Claude</li>
+            <li class="chip">Gemini</li>
+            <li class="chip">Grok</li>
+            <li class="chip">Llama</li>
+          </ul>
         </div>
-        <ul class="legend" aria-label="Grip legend">
-          <li><span class="badge firm">Firm grip</span> Structured, exact, repeatable.</li>
-          <li><span class="badge fumble">Fumbles</span> Slow, costly, brittle.</li>
-          <li><span class="badge none">Can't hold it</span> No tentacle can grip it.</li>
-        </ul>
-        <p class="crab-rule" id="crab-rule"><strong>Crab rule:</strong> its two big pincers grip its niche (file access and code execution) firmly. A tool it can only clamp crudely with a pincer (web search, through its allowlisted command pincer) fumbles. A tool that needs a tentacle it doesn't have (an API finger for an MCP server, a browser for a no-API web app) can't be held.</p>
-        <blockquote class="quote">When a firm-grip version of a tool exists, such as a connector or API, hand the agent that. Use the pincer, clicking through a browser, only when nothing else fits.</blockquote>
-      </section>
-    </div>
 
-    <!-- 4. COLONY -->
-    <section id="colony" class="panel colony" aria-labelledby="colony-title">
-      <h2 id="colony-title"><span class="num" aria-hidden="true">4</span> The colony</h2>
-      <p>Many agents, each a full brain, body and hands, linked like mycelium. There's no central brain: context and results flow along threads to wherever there's demand.</p>
-      <div class="colony-controls">
-        <div class="segmented" role="group" aria-label="Network shape">
-          <button type="button" class="seg-btn" data-colony="mycelium" aria-pressed="true">Mycelium colony</button>
-          <button type="button" class="seg-btn" data-colony="router" aria-pressed="false">Single router</button>
+        <!-- Body -->
+        <div class="tax-row tax-body" role="listitem" id="tax-body">
+          <div class="tax-human">
+            <svg class="tax-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <circle cx="24" cy="9" r="5"/>
+              <path d="M24 15v14M13 21l11-4 11 4M24 29l-6 13M24 29l6 13"/>
+            </svg>
+            <div><h3 class="tax-term">Body</h3><p class="tax-skill">Acts</p></div>
+          </div>
+          <div class="tax-arrow" aria-hidden="true">&rarr;</div>
+          <div class="tax-agent">
+            <p class="tax-agent-term"><span class="sr-only">Agent term: </span>Agent harness</p>
+            <p class="tax-skill">Runs the loop, holds permissions, reaches files, shells and apps</p>
+          </div>
+          <ul class="tax-examples" aria-label="Body examples">
+            <li class="chip">Claude Code</li>
+            <li class="chip">GitHub Copilot</li>
+            <li class="chip">Cursor</li>
+            <li class="chip">Codex CLI</li>
+            <li class="chip">Gemini CLI</li>
+            <li class="chip">Grok Build</li>
+            <li class="chip">Windsurf</li>
+          </ul>
         </div>
-        <button type="button" class="action-btn" id="break-btn" aria-pressed="false">Break a thread</button>
+
+        <!-- Tools -->
+        <div class="tax-row tax-tools" role="listitem" id="tax-tools">
+          <div class="tax-human">
+            <svg class="tax-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path d="M31 7a9 9 0 0 0-8 12L8 34a3.5 3.5 0 0 0 5 5l15-15a9 9 0 0 0 12-8l-6 3-5-3-1-6z"/>
+            </svg>
+            <div><h3 class="tax-term">Tools</h3><p class="tax-skill">Held in the hands</p></div>
+          </div>
+          <div class="tax-arrow" aria-hidden="true">&rarr;</div>
+          <div class="tax-agent">
+            <p class="tax-agent-term"><span class="sr-only">Agent term: </span>Tools and skills</p>
+            <p class="tax-skill">Capabilities the harness lets the model use</p>
+          </div>
+          <ul class="tax-examples tool-examples" aria-label="Tool examples, each mapped to an agent capability">
+            <li class="tool-chip">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M31 7a9 9 0 0 0-8 12L8 34a3.5 3.5 0 0 0 5 5l15-15a9 9 0 0 0 12-8l-6 3-5-3-1-6z"/></svg>
+              <span><span class="tool-name">Wrench</span><span class="tool-map">file edits</span></span>
+            </li>
+            <li class="tool-chip">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="10" y="8" width="26" height="9" rx="2"/><path d="M23 17v24"/></svg>
+              <span><span class="tool-name">Hammer</span><span class="tool-map">shell commands</span></span>
+            </li>
+            <li class="tool-chip">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M6 12h24a5 5 0 0 1 0 10H23l-2 6h-7l2-6H6zM35 17h8M14 28v8h9l-2-8M12 36h13v5H12z"/></svg>
+              <span><span class="tool-name">Power tool</span><span class="tool-map">MCP servers and APIs</span></span>
+            </li>
+            <li class="tool-chip">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 10h6"/><circle cx="24" cy="37" r="1.5"/></svg>
+              <span><span class="tool-name">iPhone</span><span class="tool-map">voice and messaging</span></span>
+            </li>
+            <li class="tool-chip">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="8" width="38" height="25" rx="2"/><path d="M17 41h14M24 33v8"/></svg>
+              <span><span class="tool-name">Computer</span><span class="tool-map">browser and desktop control</span></span>
+            </li>
+          </ul>
+        </div>
       </div>
-      <div class="colony-stage">
-        <svg id="colony-svg" viewBox="0 0 640 420" role="img" aria-labelledby="colony-status">
-          <g id="colony-edges"></g>
-          <g id="colony-packets"></g>
-          <g id="colony-nodes"></g>
-        </svg>
+
+      <blockquote class="quote">Swap GPT for Claude, Gemini, Grok or Llama and the reasoning changes. What the agent can reach stays the same, because reach belongs to the body.</blockquote>
+    </section>
+
+    <!-- 2. HARNESS MATRIX -->
+    <section id="harnesses" class="panel" aria-labelledby="harnesses-title">
+      <h2 id="harnesses-title"><span class="num" aria-hidden="true">2</span> Bodies compared: harness capabilities</h2>
+      <p>Real agent harnesses and what they can reach. Select a harness to highlight it and see its details.</p>
+
+      <p class="scroll-cue" id="scroll-cue"><span aria-hidden="true">&harr;</span> Swipe or scroll sideways to see every column.</p>
+      <div class="matrix-scroll" id="matrix-scroll" role="region" aria-labelledby="matrix-caption" tabindex="0">
+        <table class="matrix" id="matrix">
+          <caption id="matrix-caption" class="sr-only">Agent harness capability matrix, approximate as of December 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-harness">Harness</th>
+              <th scope="col" data-cap="file">File edit</th>
+              <th scope="col" data-cap="shell">Shell</th>
+              <th scope="col" data-cap="browser">Browser</th>
+              <th scope="col" data-cap="mcp">MCP</th>
+              <th scope="col" data-cap="headless">Headless / CI</th>
+              <th scope="col" data-cap="gui">Desktop GUI</th>
+              <th scope="col" data-cap="voice">Voice</th>
+              <th scope="col" data-cap="memory">Memory</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-harness="claude-cli">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="claude-cli" aria-pressed="false"><span class="h-name">Claude CLI <code>claude -p</code></span><span class="h-vendor">Anthropic</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-harness="claude-code">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="claude-code" aria-pressed="false"><span class="h-name">Claude Code</span><span class="h-vendor">Anthropic</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-harness="claude-desktop">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="claude-desktop" aria-pressed="false"><span class="h-name">Claude desktop app</span><span class="h-vendor">Anthropic</span></button></th>
+              <td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-harness="copilot-ide">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="copilot-ide" aria-pressed="false"><span class="h-name">GitHub Copilot (IDE)</span><span class="h-vendor">GitHub</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td>
+            </tr>
+            <tr data-harness="copilot-cli">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="copilot-cli" aria-pressed="false"><span class="h-name">Copilot CLI</span><span class="h-vendor">GitHub</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v partial">Partial</span></td>
+            </tr>
+            <tr data-harness="cursor">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="cursor" aria-pressed="false"><span class="h-name">Cursor</span><span class="h-vendor">Anysphere</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v varies">Varies</span></td><td><span class="v partial">Partial</span></td>
+            </tr>
+            <tr data-harness="codex-cli">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="codex-cli" aria-pressed="false"><span class="h-name">OpenAI Codex CLI</span><span class="h-vendor">OpenAI</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v partial">Partial</span></td>
+            </tr>
+            <tr data-harness="gemini-cli">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="gemini-cli" aria-pressed="false"><span class="h-name">Gemini CLI</span><span class="h-vendor">Google</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-harness="grok-build">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="grok-build" aria-pressed="false"><span class="h-name">Grok Build</span><span class="h-vendor">xAI</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td>
+            </tr>
+            <tr data-harness="windsurf">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="windsurf" aria-pressed="false"><span class="h-name">Windsurf</span><span class="h-vendor">Cognition</span></button></th>
+              <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v yes">Yes</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <p class="colony-status" id="colony-status" aria-live="polite">Mycelium: every node is autonomous, and packets take any open thread.</p>
-      <blockquote class="quote">A nervous-system or org-chart model sends every request through one router. That works when it's small, but the router becomes the bottleneck and a single point of failure. A colony routes around a broken thread, and an org chart stalls when its router does.</blockquote>
+
+      <ul class="legend" aria-label="Matrix legend">
+        <li><span class="v yes">Yes</span> Built in and well documented.</li>
+        <li><span class="v partial">Partial</span> Limited, indirect (for example through MCP or an extension) or in a sibling product.</li>
+        <li><span class="v varies">Varies</span> Depends on version, plan or setup, or not confirmed.</li>
+        <li><span class="v no">No</span> Not offered.</li>
+      </ul>
+      <p class="approx-note"><strong>Approximate as of December 2026.</strong> These products change quickly; check each vendor's documentation before relying on a cell.</p>
+
+      <div class="detail-card" id="detail-card">
+        <p class="detail-hint">Select a harness name in the matrix to see its description, capability summary and notes here.</p>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>A proof-of-concept based on Zira's guide, "Brain, Body, Hands". Deep links: add <code>#body=crab</code>, <code>#tools=mcp,webapp</code> or <code>#colony=router</code> to the URL.</p>
+      <p>A proof-of-concept based on Zira's guide, "Brain, Body, Hands". Deep link to a harness with <code>#harness=cursor</code> (or any harness id).</p>
     </div>
   </footer>
 
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="rules.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

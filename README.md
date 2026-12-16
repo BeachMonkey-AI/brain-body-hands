@@ -1,94 +1,45 @@
 # Brain, Body, Hands
 
-An interactive, single-page model of Odin's "Brain, Body, Hands" mental model of LLM agent systems, based on Zira's guide. The LLM is the **brain** that thinks, the harness is the **body** that reaches, and plugins and tools are the **hands** it holds. Many complete agents linked together form a **colony**.
+A single-page guide to LLM agent systems in human-body terms, based on Zira's guide. The LLM is the **brain** that reasons, the agent harness is the **body** that acts, and tools are what its **hands** hold: the skills and capabilities it can use. The page has a static taxonomy and an interactive capability matrix of real agent harnesses.
 
-It's plain HTML, CSS and JavaScript with no build step, backend, CDN, external fonts or libraries. All illustrations are inline SVG.
+It's plain HTML, CSS and JavaScript with no build step, backend, CDN, external fonts or libraries. All icons are inline SVG, including the favicon.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page structure, controls and static SVG definitions |
-| `styles.css` | Visual design, responsive layout, reduced-motion rules |
-| `rules.js` | Model data (brains, bodies, appendages, tools) and the grip rules. Loads as a browser script (`window.BBH`) and in Node via `require` |
-| `app.js` | Rendering, interactions, deep links and the colony simulation |
+| `index.html` | Page structure, the taxonomy diagram and the capability matrix (all cell values live here) |
+| `styles.css` | Visual design, responsive layout, highlight styles, reduced-motion rules |
+| `app.js` | Harness descriptions and notes, selection, detail card, live announcements, scroll cue and deep links. Also loads in Node via `require` for the tests |
 | `tests/selfcheck.mjs` | Headless self-check |
 
 ## Sections
 
-1. **The brain.** Pick GPT, Claude, Gemini, Grok or Llama (click or hover). The chosen brain appears in the head of the current body, and a note confirms that reach is unchanged, because reach belongs to the body.
-2. **The body.** Pick an octopus, crab or fish.
-   - **Octopus** (rich agent harness): 8 tentacles. 4 finger tentacles with forked teal tips for fine work (File system, Code editor, APIs, Memory store) and 4 pincer tentacles with coral claw tips for coarse work (Shell, Browser, Desktop GUI, Phone & voice).
-   - **Crab** (specialized, locked-down harness): an armored shell with 2 big pincers (Workspace pincer and Command pincer) plus walking legs.
-   - **Fish** (bare chat window): fins only, no tentacles.
+1. **The taxonomy.** A static diagram with three aligned rows, each reading *human term → agent term → examples*, with an inline SVG icon:
+   - **Brain → LLM model** (reasoning, planning, language): GPT, Claude, Gemini, Grok, Llama.
+   - **Body → Agent harness** (runs the loop, holds permissions, reaches files, shells and apps): Claude Code, GitHub Copilot, Cursor, Codex CLI, Gemini CLI, Grok Build, Windsurf.
+   - **Tools → Tools and skills** (capabilities the harness lets the model use), each tool mapped to an agent capability: wrench → file edits, hammer → shell commands, power tool → MCP servers and APIs, iPhone → voice and messaging, computer → browser and desktop control.
+2. **Bodies compared: harness capabilities.** A matrix with one row per harness and one column per capability: file edit, shell, browser, MCP, headless/CI, desktop GUI, voice, memory. Harnesses: Claude CLI (`claude -p`, headless), Claude Code, the Claude desktop app, GitHub Copilot (IDE), Copilot CLI, Cursor, OpenAI Codex CLI, Gemini CLI, Grok Build and Windsurf. A legend and a detail card sit below it.
 
-   Hover, tap or tab to any tentacle, pincer, leg or fin to see what it can grasp in the info panel. On desktop widths the body sits in a sticky stage beside sections 1–3; on mobile it sits between sections 2 and 3.
-3. **The hands.** A tool palette (MCP server, File access / code execution, Web search, Web app with no API), a list of held tools, the full grip table, a legend and the crab rule.
-4. **The colony.** Five agents (Mail, Finance, Health, Business, Research), each drawn as a small brain + body + hands, plus a Shared context node (repos, files, memory), linked by animated mycelial threads that carry context packets. A toggle switches to a single-router hierarchy, where every packet goes through one router at the top and queues up there. **Break a thread** cuts the Mail–Finance thread in the colony (packets reroute through other threads) or the router's thread in the hierarchy (the router goes down and everything stalls).
+The capability matrix is **approximate as of December 2026**. These products change quickly, so anything uncertain is marked Partial or Varies.
+
+## Matrix legend
+
+| Value | Meaning |
+| --- | --- |
+| **Yes** | Built in and well documented |
+| **Partial** | Limited, indirect (for example through MCP or an extension) or in a sibling product |
+| **Varies** | Depends on version, plan or setup, or not confirmed |
+| **No** | Not offered |
 
 ## Interactions
 
-- **Brain selector:** click or hover a brain button.
-- **Body selector:** click a body button. Switching bodies re-evaluates every held tool and announces the new results.
-- **Tentacle info:** hover, click, or keyboard focus (Tab) on a tentacle, pincer, leg or fin.
-- **Placing tools:**
-  - Drag a tool from the palette onto the body, or
-  - click or tap a tool to select it, then tap the body or press **Hand it to the body**. This works with touch and keyboard (Enter or Space on the tool, then on the button or on a focused tentacle). Esc cancels the selection.
-- **Outcome:** each held tool shows a chip at the tentacle that grips it (firm chips sit still, fumbling chips wobble, a dashed ring marks a secondary gripping tentacle). The gripping tentacle glows. Tools the body can't hold drop to the sea floor with an ✕. The result is announced in a polite live region and listed under **Held tools**.
-- **Removing tools:** **Remove** next to a held tool, or **Remove all tools**.
-- **Colony:** **Mycelium colony** / **Single router** toggle and **Break a thread** / **Repair**.
-
-## Grip rules
-
-| Tool | Octopus | Crab | Fish |
-| --- | --- | --- | --- |
-| MCP server (calendar, email, CRM) | Firm grip: APIs finger | Can't hold it | Can't hold it |
-| File access / code execution | Firm grip: File system finger + Shell pincer | Firm grip: both big pincers | Can't hold it |
-| Web search | Firm grip: APIs finger | Fumbles: Command pincer | Can't hold it |
-| Web app with no API (screen clicks) | Fumbles: Browser pincer | Can't hold it | Can't hold it |
-
-- **Firm grip:** structured, exact, repeatable.
-- **Fumbles:** slow, costly, brittle.
-- **Can't hold it:** no tentacle can grip it.
-
-**Crab rule:** its two big pincers grip its niche (file access and code execution) firmly. A tool it can only clamp crudely with a pincer (web search, through its allowlisted command pincer) fumbles. A tool that needs a tentacle it doesn't have (an API finger for an MCP server, a browser for a no-API web app) can't be held.
-
-The rules live in `rules.js` (`RULES` and `evaluateGrip(body, tool)`).
-
-## Deep links
-
-State can be set from the URL hash (or the query string; the hash wins), so each state can be captured in a static screenshot without interaction. The page keeps the hash in sync as you interact.
-
-| Parameter | Values | Default |
-| --- | --- | --- |
-| `brain` | `gpt`, `claude`, `gemini`, `grok`, `llama` | `claude` |
-| `body` | `octopus`, `crab`, `fish` | `octopus` |
-| `tools` (alias `tool`) | comma list of `mcp`, `files`, `search`, `webapp` | none |
-| `colony` | `mycelium`, `router` | `mycelium` |
-| `break` | `1` to break a thread (colony) or the router's thread (router view) | off |
-| `info` | an appendage id to show in the info panel, e.g. `api`, `browser`, `claw-left`, `tail` | none |
-| `select` | a tool id to preselect for click-to-place | none |
-
-Examples:
-
-- `index.html#body=crab`
-- `index.html#body=fish&tools=mcp,files,search,webapp`
-- `index.html#tools=mcp,files,search,webapp` (octopus holding everything; the web app fumbles)
-- `index.html#body=crab&tools=files,search,mcp&info=claw-right`
-- `index.html#brain=llama&body=octopus&info=browser`
-- `index.html#colony=router` (queue piling up at the router)
-- `index.html#colony=router&break=1` (router down, everything stalls)
-- `index.html#break=1` (colony rerouting around a broken thread)
-
-The colony simulation is seeded and pre-warmed, so deep-linked screenshots already show packets in flight and the pile-up at the router.
-
-## Accessibility
-
-- All controls are native buttons. SVG tentacles, pincers, legs and fins are focusable with `role="button"` and descriptive `aria-label`s.
-- Keyboard focus is visible everywhere.
-- Grip results, body switches and colony changes are announced in a polite live region.
-- `prefers-reduced-motion` turns off swaying, wobbling and packet animation. The colony then shows a static snapshot of the simulation.
-- Responsive down to about 390px wide with no horizontal page scrolling.
+- Every harness is always shown. Each harness name is a toggle button (`aria-pressed`). Click, tap, or press Enter or Space to select it; select it again to clear the selection.
+- The selected row gets an accent background and a left accent bar, the other rows dim slightly, and a detail card shows the harness description, a capability summary grouped by value, and notes. The same treatment applies on desktop, mobile, keyboard and touch.
+- A polite live region announces the selection and its capability summary.
+- Keyboard: Tab to a harness, Up/Down/Home/End to move between harness buttons, Esc to clear the selection. Focus is always visible.
+- On narrow screens the matrix scrolls sideways inside its own container (keyboard-focusable), with the harness column pinned, a "swipe or scroll sideways" cue and a right-edge fade while more columns are hidden. The page itself never scrolls sideways.
+- Deep link: `index.html#harness=<id>` preselects a harness. Ids: `claude-cli`, `claude-code`, `claude-desktop`, `copilot-ide`, `copilot-cli`, `cursor`, `codex-cli`, `gemini-cli`, `grok-build`, `windsurf`. The hash follows the selection.
 
 ## Run locally
 
@@ -104,7 +55,10 @@ node tests/selfcheck.mjs
 
 The self-check uses `node:test` to verify:
 
-- the grip outcome and gripping tentacle for every body × tool combination
-- the body anatomy (8 octopus tentacles split 4/4, 2 crab pincers, fish fins only) and the five brains
-- that `index.html` and `styles.css` reference no external http(s) scripts, styles or fonts, and that asset paths are relative
-- that the header, the four sections in order, and the required controls and live region exist
+- the title, header and both sections, in order
+- the taxonomy rows (Brain, Body, Tools) with icons, agent terms and examples, and that the one excluded tool example appears nowhere in the shipped files
+- every required harness has a row with a toggle button, and a description and notes in `app.js`
+- the matrix columns, one legend value per cell, the legend itself and the "approximate as of December 2026" note on the page and in this README
+- the accessibility hooks: live region, detail card, focusable scroll region, scroll cue, selection and dimming styles, focus styles
+- no leftover code from earlier versions of the model
+- no external http(s) assets, relative asset paths, the inline SVG favicon, the responsive viewport and reduced-motion rules

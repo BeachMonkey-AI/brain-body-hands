@@ -2,130 +2,154 @@
 // Run: node tests/selfcheck.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
-const M = require(join(root, "rules.js"));
-const html = readFileSync(join(root, "index.html"), "utf8");
-const css = readFileSync(join(root, "styles.css"), "utf8");
-const appJs = readFileSync(join(root, "app.js"), "utf8");
+const read = (f) => readFileSync(join(root, f), "utf8");
 
-// Expected grip outcome and main gripping appendage for every body x tool.
-const EXPECTED = {
-  octopus: {
-    mcp: ["firm", "api"],
-    files: ["firm", "files"],
-    search: ["firm", "api"],
-    webapp: ["fumble", "browser"]
-  },
-  crab: {
-    mcp: ["none", null],
-    files: ["firm", "claw-left"],
-    search: ["fumble", "claw-right"],
-    webapp: ["none", null]
-  },
-  fish: {
-    mcp: ["none", null],
-    files: ["none", null],
-    search: ["none", null],
-    webapp: ["none", null]
-  }
+const SHIPPED = ["index.html", "styles.css", "app.js", "README.md"];
+const html = read("index.html");
+const css = read("styles.css");
+const appJs = read("app.js");
+const App = require(join(root, "app.js"));
+
+const text = (s) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const sectionHtml = (id) => {
+  const start = html.indexOf(`<section id="${id}"`);
+  assert.ok(start > 0, `section #${id} present`);
+  return html.slice(start, html.indexOf("</section>", start));
 };
 
-for (const [body, tools] of Object.entries(EXPECTED)) {
-  for (const [tool, [grip, by]] of Object.entries(tools)) {
-    test(`grip: ${body} + ${tool} -> ${grip}`, () => {
-      const r = M.evaluateGrip(body, tool);
-      assert.equal(r.grip, grip);
-      if (by) assert.equal(r.by[0], by);
-      else assert.equal(r.by.length, 0);
-      assert.ok(r.why && r.why.length > 10, "has an explanation");
-      for (const a of r.by) assert.ok(M.findAppendage(body, a), `appendage ${a} exists on ${body}`);
-    });
+test("title, header and the two sections exist in order", () => {
+  assert.match(html, /<title>Brain, Body, Hands<\/title>/);
+  assert.match(html, /<h1>Brain, Body, Hands<\/h1>/);
+  const a = html.indexOf('<section id="taxonomy"');
+  const b = html.indexOf('<section id="harnesses"');
+  assert.ok(a > 0 && b > a, "taxonomy comes before the harness matrix");
+});
+
+test("taxonomy has Brain, Body and Tools rows with icons and agent terms", () => {
+  const tax = sectionHtml("taxonomy");
+  for (const [id, term, agent] of [["tax-brain", "Brain", "LLM model"], ["tax-body", "Body", "Agent harness"], ["tax-tools", "Tools", "Tools and skills"]]) {
+    const start = tax.indexOf(`id="${id}"`);
+    assert.ok(start > 0, `${id} row present`);
+    const row = tax.slice(start, tax.indexOf('class="tax-row', start + 1) > 0 ? tax.indexOf('class="tax-row', start + 1) : undefined);
+    assert.match(row, /<svg\b/, `${id} has an inline SVG icon`);
+    assert.match(text(row), new RegExp(`\\b${term}\\b`));
+    assert.match(text(row), new RegExp(agent));
   }
-}
+  assert.match(text(tax), /reasoning/i, "brain maps to reasoning");
+});
 
-test("rules cover every body x tool and nothing else", () => {
-  assert.deepEqual(Object.keys(M.RULES).sort(), [...M.BODY_ORDER].sort());
-  for (const body of M.BODY_ORDER) {
-    assert.deepEqual(Object.keys(M.RULES[body]).sort(), M.TOOLS.map((t) => t.id).sort());
+test("taxonomy examples: brains, bodies and tools", () => {
+  const t = text(sectionHtml("taxonomy"));
+  for (const ex of ["GPT", "Claude", "Gemini", "Grok", "Llama"]) assert.match(t, new RegExp(`\\b${ex}\\b`), `brain example ${ex}`);
+  for (const ex of ["Claude Code", "GitHub Copilot", "Cursor", "Codex CLI", "Grok Build"]) assert.ok(t.includes(ex), `body example ${ex}`);
+  for (const ex of ["Wrench", "Hammer", "Power tool", "iPhone", "Computer"]) assert.ok(t.includes(ex), `tool example ${ex}`);
+});
+
+test("no calculator anywhere", () => {
+  for (const f of SHIPPED) assert.doesNotMatch(read(f), /calculator/i, `${f} mentions a calculator`);
+});
+
+const REQUIRED_HARNESSES = {
+  "claude-cli": /Claude CLI/,
+  "claude-code": /Claude Code/,
+  "claude-desktop": /Claude desktop app/,
+  "copilot-ide": /GitHub Copilot \(IDE\)/,
+  "copilot-cli": /Copilot CLI/,
+  "cursor": /Cursor/,
+  "codex-cli": /Codex CLI/,
+  "gemini-cli": /Gemini CLI/,
+  "grok-build": /Grok Build/,
+  "windsurf": /Windsurf/
+};
+const COLUMNS = ["File edit", "Shell", "Browser", "MCP", "Headless / CI", "Desktop GUI", "Voice", "Memory"];
+const VALUES = ["Yes", "Partial", "Varies", "No"];
+
+const rows = [...html.matchAll(/<tr data-harness="([a-z0-9-]+)">([\s\S]*?)<\/tr>/g)].map((m) => ({ id: m[1], body: m[2] }));
+
+test("every required harness has a row with a real toggle button", () => {
+  for (const [id, name] of Object.entries(REQUIRED_HARNESSES)) {
+    const row = rows.find((r) => r.id === id);
+    assert.ok(row, `row for ${id}`);
+    assert.match(text(row.body), name);
+    assert.match(row.body, new RegExp(`<th scope="row"><button type="button" class="harness-btn" data-harness="${id}" aria-pressed="false">`));
+  }
+  assert.match(html, /claude -p/, "headless Claude CLI is named");
+});
+
+test("matrix columns exist in order", () => {
+  const head = html.slice(html.indexOf("<thead>"), html.indexOf("</thead>"));
+  const cols = [...head.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g)].map((m) => m[1].trim());
+  assert.deepEqual(cols, ["Harness", ...COLUMNS]);
+  assert.equal(App.CAPS.length, COLUMNS.length);
+});
+
+test("every row has one known value per column, with matching classes", () => {
+  for (const r of rows) {
+    const cells = [...r.body.matchAll(/<td><span class="v (\w+)">(\w+)<\/span><\/td>/g)];
+    assert.equal(cells.length, COLUMNS.length, `${r.id} has ${COLUMNS.length} cells`);
+    for (const [, cls, val] of cells) {
+      assert.ok(VALUES.includes(val), `${r.id}: ${val} is a legend value`);
+      assert.equal(cls, val.toLowerCase(), `${r.id}: class matches value`);
+    }
   }
 });
 
-test("octopus has 8 tentacles: 4 fingers and 4 pincers", () => {
-  const apps = M.BODIES.octopus.appendages;
-  assert.equal(apps.length, 8);
-  assert.equal(apps.filter((a) => a.kind === "finger").length, 4);
-  assert.equal(apps.filter((a) => a.kind === "pincer").length, 4);
+test("legend covers every value and the page says it is approximate as of December 2026", () => {
+  const legend = html.slice(html.indexOf('class="legend"'), html.indexOf("</ul>", html.indexOf('class="legend"')));
+  for (const v of VALUES) assert.match(legend, new RegExp(`class="v ${v.toLowerCase()}">${v}<`));
+  assert.match(text(html), /approximate as of December 2026/i);
+  assert.match(read("README.md"), /approximate as of December 2026/i);
 });
 
-test("crab has 2 big pincers; fish has only fins", () => {
-  assert.equal(M.BODIES.crab.appendages.filter((a) => a.kind === "pincer").length, 2);
-  assert.ok(M.BODIES.fish.appendages.every((a) => a.kind === "fin"));
-  assert.equal(M.reachOf("fish"), 0);
+test("every harness row has a description and notes in app.js, and vice versa", () => {
+  assert.deepEqual(Object.keys(App.HARNESSES).sort(), rows.map((r) => r.id).sort());
+  for (const [id, h] of Object.entries(App.HARNESSES)) {
+    assert.ok(h.name && h.description.length > 20 && h.notes.length > 20, `${id} has details`);
+  }
 });
 
-test("five interchangeable brains", () => {
-  assert.deepEqual(M.BRAINS.map((b) => b.id), ["gpt", "claude", "gemini", "grok", "llama"]);
+test("selection is accessible: live region, detail card, scroll container", () => {
+  assert.match(html, /id="announcer"[^>]*aria-live="polite"/);
+  assert.match(html, /id="detail-card"/);
+  assert.match(html, /class="matrix-scroll"[^>]*role="region"[^>]*tabindex="0"/);
+  assert.match(html, /id="scroll-cue"/);
+  assert.match(appJs, /aria-pressed/);
+  assert.match(css, /\.is-selected/);
+  assert.match(css, /has-selection[^{]*:not\(\.is-selected\)\s*\{[^}]*opacity/);
+  assert.match(css, /:focus-visible/);
 });
 
-test("unknown body or tool can't be held", () => {
-  assert.equal(M.evaluateGrip("squid", "mcp").grip, "none");
-  assert.equal(M.evaluateGrip("octopus", "teleporter").grip, "none");
+test("no leftover creature, appendage or colony code", () => {
+  const banned = /octopus|crab|fish|tentacle|pincer|colony|mycelium|rules\.js|window\.BBH/i;
+  for (const f of SHIPPED) assert.doesNotMatch(read(f), banned, `${f} has leftovers`);
+  assert.ok(!existsSync(join(root, "rules.js")), "rules.js removed");
 });
 
-test("index.html has no external http(s) scripts, styles or fonts", () => {
-  const external = /<(script|link|img|iframe|source)\b[^>]*\b(src|href)\s*=\s*["']?\s*(https?:)?\/\//gi;
+test("no external http(s) assets", () => {
+  const external = /<(script|link|img|iframe|source|use|image)\b[^>]*\b(src|href|xlink:href)\s*=\s*["']?\s*(https?:)?\/\//gi;
   assert.equal(html.match(external), null, "no external src/href");
   assert.doesNotMatch(html, /@import|fonts\.googleapis|fonts\.gstatic|cdn\./i);
   assert.doesNotMatch(css, /url\(\s*["']?(https?:)?\/\//i, "no external url() in CSS");
   assert.doesNotMatch(css, /@import|@font-face/i);
-  assert.doesNotMatch(appJs, /\bfetch\(|XMLHttpRequest|import\(/, "app.js loads nothing remote");
+  assert.doesNotMatch(appJs, /\bfetch\(|XMLHttpRequest|import\(|https?:\/\//, "app.js loads nothing remote");
 });
 
 test("local assets use relative paths", () => {
   const refs = [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)]
     .map((m) => m[1])
     .filter((r) => !r.startsWith("data:"));
-  assert.ok(refs.length >= 3);
-  for (const r of refs) assert.doesNotMatch(r, /^(\/|[a-z]+:)/i, `${r} is relative`);
+  assert.deepEqual(refs.sort(), ["app.js", "styles.css"]);
 });
 
-test("index.html declares an inline SVG favicon (no /favicon.ico request)", () => {
+test("inline SVG favicon and responsive viewport", () => {
   assert.match(html, /<link\b[^>]*rel="icon"[^>]*href="data:image\/svg\+xml,/);
-});
-
-test("every grip has a short label for narrow screens", () => {
-  for (const g of Object.values(M.GRIPS)) assert.ok(g.short && g.short.length <= g.label.length);
-});
-
-test("header and sections exist in order: Brain, Body, Hands, Colony", () => {
-  assert.match(html, /<h1>Brain, Body, Hands<\/h1>/);
-  const ids = ["brain", "body", "hands", "colony"].map((id) => html.indexOf(`<section id="${id}"`));
-  ids.forEach((i) => assert.ok(i > 0, "section present"));
-  assert.deepEqual([...ids].sort((a, b) => a - b), ids, "sections in order");
-});
-
-test("required controls exist", () => {
-  for (const b of M.BRAINS) assert.match(html, new RegExp(`<button[^>]*data-brain="${b.id}"`));
-  for (const b of M.BODY_ORDER) assert.match(html, new RegExp(`<button[^>]*data-body="${b}"`));
-  for (const t of M.TOOLS) assert.match(html, new RegExp(`<button[^>]*data-tool="${t.id}"[^>]*draggable="true"`));
-  assert.match(html, /<button[^>]*data-colony="mycelium"/);
-  assert.match(html, /<button[^>]*data-colony="router"/);
-  assert.match(html, /<button[^>]*id="place-btn"/);
-  assert.match(html, /<button[^>]*id="break-btn"/);
-  assert.match(html, /id="grip-table"/);
-  assert.match(html, /id="stage-svg"/);
-  assert.match(html, /id="colony-svg"/);
-  assert.match(html, /id="announcer"[^>]*aria-live="polite"/);
-});
-
-test("styles respect reduced motion and the viewport is responsive", () => {
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /name="viewport"[^>]*width=device-width/);
-  assert.match(appJs, /prefers-reduced-motion/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
