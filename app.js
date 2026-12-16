@@ -83,36 +83,39 @@
     "openclaw": {
       name: "OpenClaw",
       description: "An open-source, self-hosted personal agent platform (formerly ClawdBot). It runs continuously and talks to you through the chat apps you already use.",
-      agents: ["Crockpot"],
       notes: "Identity and memory live in plain files the agent reads and updates. Scheduled jobs and heartbeats let it act unprompted. Voice and multi-agent support depend on setup, so they are marked Partial."
     },
-    "muse": {
-      name: "Muse",
-      description: "An always-on agent platform that hosts named agents. Shown here as Muse → Dot.",
-      agents: ["Dot"],
-      notes: "Public detail is limited, so most cells are marked Varies. Dot is listed only as an example agent."
+    "meta-muse": {
+      name: "Meta (Muse)",
+      description: "Meta's always-on assistant platform, listed here under the Muse name.",
+      notes: "Public detail on its agent features is limited, so every cell is marked Varies rather than guessed."
+    },
+    "dots": {
+      name: "Dots",
+      description: "An always-on agent platform, listed separately from Meta (Muse).",
+      notes: "Public detail is limited, so every cell is marked Varies rather than guessed."
     },
     "grok-bot": {
       name: "Grok Bot",
-      description: "A Grok-based platform that hosts a multi-agent flock: several named agents with their own roles that work together.",
-      agents: ["Vex (chief of staff)", "Forge (dev director)"],
-      notes: "Multi-agent by design: the flock splits work between roles such as chief of staff and dev director. Other capabilities depend on setup, so they are marked Varies or Partial."
+      description: "A Grok-based always-on agent platform that can run several agents together as a multi-agent flock.",
+      notes: "Multi-agent by design. Other capabilities depend on setup, so they are marked Varies or Partial."
     },
     "lindy": {
       name: "Lindy (approximate)",
       description: "A hosted platform for building always-on AI assistants that work across email, calendar, Slack, SMS and phone.",
-      agents: ["User-built assistants (for example an inbox or scheduling assistant)"],
       notes: "Added as a well-known comparison point; values are approximate. Trigger- and schedule-driven by design. Agents are usually task assistants rather than characters, so own identity is Partial."
     },
     "letta": {
       name: "Letta (approximate)",
       description: "A platform for stateful agents (from the MemGPT project) whose long-term memory and persona persist across every conversation.",
-      agents: ["User-defined stateful agents (persona held in a memory block)"],
       notes: "Added as a well-known comparison point; values are approximate. Memory is the core feature. Channels, schedules and voice come through the API and integrations, so they are marked Varies."
     }
   };
 
-  var api = { CAPS: CAPS, HARNESSES: HARNESSES, AGENT_CAPS: AGENT_CAPS, PLATFORMS: PLATFORMS };
+  // Old platform ids that still work in deep links.
+  var PLATFORM_ALIASES = { "muse": "meta-muse" };
+
+  var api = { CAPS: CAPS, HARNESSES: HARNESSES, AGENT_CAPS: AGENT_CAPS, PLATFORMS: PLATFORMS, PLATFORM_ALIASES: PLATFORM_ALIASES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
 
@@ -175,14 +178,6 @@
       card.classList.add("active");
       card.appendChild(text("h3", "detail-title", h.name));
       card.appendChild(text("p", "detail-desc", h.description));
-      if (h.agents) {
-        var wrap = text("div", "detail-agents");
-        wrap.appendChild(text("p", "detail-label", h.agents.length > 1 ? "Example agents" : "Example agent"));
-        var ul = text("ul", "agent-chips");
-        h.agents.forEach(function (a) { ul.appendChild(text("li", "chip agent-chip", a)); });
-        wrap.appendChild(ul);
-        card.appendChild(wrap);
-      }
       var dl = document.createElement("dl");
       dl.className = "detail-caps";
       summarize(id).forEach(function (g) {
@@ -197,6 +192,8 @@
 
     function select(id, opts) {
       opts = opts || {};
+      var aliased = !!(id && cfg.aliases && cfg.aliases[id]);
+      if (aliased) id = cfg.aliases[id];
       if (id && !cfg.data[id]) id = null;
       m.selected = id;
       table.classList.toggle("has-selection", !!id);
@@ -212,13 +209,13 @@
         if (id) {
           var h = cfg.data[id];
           var parts = summarize(id).map(function (g) { return g.value + ": " + g.caps.join(", "); });
-          var agents = h.agents ? " Example " + (h.agents.length > 1 ? "agents" : "agent") + ": " + h.agents.join(", ") + "." : "";
-          announce(h.name + " selected." + agents + " " + parts.join(". ") + ".");
+          announce(h.name + " selected. " + parts.join(". ") + ".");
         } else {
           announce(cfg.cleared);
         }
       }
-      if (!opts.fromHash) syncHash();
+      // An old alias in the hash is rewritten to the current id.
+      if (!opts.fromHash || aliased) syncHash();
     }
     m.select = select;
 
@@ -261,7 +258,7 @@
   });
   setupMatrix({
     key: "platform", table: "#agent-matrix", card: "#agent-detail-card", attr: "data-platform",
-    caps: AGENT_CAPS, data: PLATFORMS, scroller: "#agent-matrix-scroll", cue: "#agent-scroll-cue",
+    caps: AGENT_CAPS, data: PLATFORMS, aliases: PLATFORM_ALIASES, scroller: "#agent-matrix-scroll", cue: "#agent-scroll-cue",
     cleared: "Selection cleared. All agentic platforms shown."
   });
 

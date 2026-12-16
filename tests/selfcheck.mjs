@@ -144,37 +144,58 @@ test("coding matrix harness list is unchanged", () => {
 });
 
 const REQUIRED_PLATFORMS = {
-  "openclaw": { name: /OpenClaw/, agents: ["Crockpot"] },
-  "muse": { name: /Muse/, agents: ["Dot"] },
-  "grok-bot": { name: /Grok Bot/, agents: ["Vex", "Forge"] }
+  "openclaw": /^OpenClaw formerly ClawdBot$/,
+  "meta-muse": /^Meta \(Muse\)/,
+  "dots": /^Dots\b/,
+  "grok-bot": /^Grok Bot\b/,
+  "lindy": /^Lindy approximate$/,
+  "letta": /^Letta approximate$/
 };
 const AGENT_COLUMNS = ["Persistent memory", "Schedules / routines", "Messaging channels", "Voice", "Multi-agent", "Own identity"];
 const platformRows = [...html.matchAll(/<tr data-platform="([a-z0-9-]+)">([\s\S]*?)<\/tr>/g)].map((m) => ({ id: m[1], body: m[2] }));
+const buttonText = (body) => text(body.slice(body.indexOf("<button"), body.indexOf("</button>"))).trim();
 
-test("agentic platforms OpenClaw, Muse and Grok Bot have toggle rows and example agents", () => {
-  for (const [id, p] of Object.entries(REQUIRED_PLATFORMS)) {
+test("agentic platforms are neutral rows with toggle buttons, in order", () => {
+  assert.deepEqual(platformRows.map((r) => r.id), Object.keys(REQUIRED_PLATFORMS));
+  for (const [id, name] of Object.entries(REQUIRED_PLATFORMS)) {
     const row = platformRows.find((r) => r.id === id);
-    assert.ok(row, `row for ${id}`);
-    assert.match(text(row.body), p.name);
+    assert.match(buttonText(row.body), name, `${id} button label`);
     assert.match(row.body, new RegExp(`<th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="${id}" aria-pressed="false">`));
-    for (const a of p.agents) {
-      assert.match(row.body, new RegExp(`class="chip agent-chip">${a}\\b`), `${id} shows example agent ${a} in the matrix`);
-      assert.ok(App.PLATFORMS[id].agents.some((x) => x.startsWith(a)), `${id} lists ${a} in app.js`);
-    }
   }
-  assert.match(text(html), /formerly ClawdBot/);
-  assert.match(text(html), /chief of staff/);
-  assert.match(text(html), /dev director/);
-  const extras = platformRows.filter((r) => !REQUIRED_PLATFORMS[r.id]);
-  assert.ok(extras.length >= 1 && extras.length <= 3, "1 to 3 extra platforms");
-  for (const r of extras) assert.match(text(r.body), /approximate/i, `${r.id} is marked approximate`);
+});
+
+test("Meta (Muse) and Dots are separate rows, and the old muse id is only an alias", () => {
+  const meta = platformRows.find((r) => r.id === "meta-muse");
+  const dots = platformRows.find((r) => r.id === "dots");
+  assert.ok(meta && dots && meta !== dots, "two separate rows");
+  assert.doesNotMatch(buttonText(meta.body), /Dots?\b/, "Meta (Muse) row does not mention Dots");
+  assert.doesNotMatch(buttonText(dots.body), /Muse|Meta/, "Dots row does not mention Muse or Meta");
+  assert.equal(App.PLATFORMS["meta-muse"].name, "Meta (Muse)");
+  assert.equal(App.PLATFORMS["dots"].name, "Dots");
+  assert.ok(!platformRows.some((r) => r.id === "muse"), "no row with the old muse id");
+  assert.ok(!App.PLATFORMS.muse, "no muse entry in app.js");
+  assert.deepEqual(App.PLATFORM_ALIASES, { muse: "meta-muse" });
+  assert.doesNotMatch(html, /&rarr;\s*Dot|→\s*Dot/, "no Muse → Dot label");
+});
+
+test("no Example agents column, chips or detail-card section", () => {
+  const sec = html.slice(html.indexOf('id="agent-matrix"'));
+  const head = sec.slice(sec.indexOf("<thead>"), sec.indexOf("</thead>"));
+  assert.doesNotMatch(head, /Example agents|col-agents/);
+  for (const f of SHIPPED) assert.doesNotMatch(read(f), /example agents?|agent-chip|agent-role|detail-agents|detail-label|td\.agents/i, `${f} has example-agent leftovers`);
+  for (const p of Object.values(App.PLATFORMS)) assert.equal(p.agents, undefined, `${p.name} has no agents list`);
+});
+
+test("removed personal agents and roles appear nowhere in the shipped files or README", () => {
+  const banned = [/Crockpot/i, /\bVex\b/i, /\bForge\b/i, /\bDot\b/, /chief of staff/i, /dev director/i, /User-built assistants/i, /User-defined stateful agents/i];
+  for (const f of SHIPPED) for (const re of banned) assert.doesNotMatch(read(f), re, `${f} mentions ${re}`);
 });
 
 test("agentic capability fields exist in order and every cell is a legend value", () => {
   const sec = html.slice(html.indexOf('id="agent-matrix"'));
   const head = sec.slice(sec.indexOf("<thead>"), sec.indexOf("</thead>"));
   const cols = [...head.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g)].map((m) => m[1].trim());
-  assert.deepEqual(cols, ["Platform", "Example agents", ...AGENT_COLUMNS]);
+  assert.deepEqual(cols, ["Platform", ...AGENT_COLUMNS]);
   assert.equal(App.AGENT_CAPS.length, AGENT_COLUMNS.length);
   for (const r of platformRows) {
     const cells = [...r.body.matchAll(/<td><span class="v (\w+)">(\w+)<\/span><\/td>/g)];
@@ -186,7 +207,7 @@ test("agentic capability fields exist in order and every cell is a legend value"
   }
   assert.deepEqual(Object.keys(App.PLATFORMS).sort(), platformRows.map((r) => r.id).sort());
   for (const [id, p] of Object.entries(App.PLATFORMS)) {
-    assert.ok(p.name && p.description.length > 20 && p.notes.length > 20 && p.agents.length > 0, `${id} has details`);
+    assert.ok(p.name && p.description.length > 20 && p.notes.length > 20, `${id} has details`);
   }
 });
 

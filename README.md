@@ -10,7 +10,7 @@ It's plain HTML, CSS and JavaScript with no build step, backend, CDN, external f
 | --- | --- |
 | `index.html` | Page structure, the taxonomy diagram and both capability matrices (all cell values live here) |
 | `styles.css` | Visual design, responsive layout, highlight styles, reduced-motion rules |
-| `app.js` | Harness and platform descriptions, example agents and notes, selection, detail cards, live announcements, scroll cues and deep links. Also loads in Node via `require` for the tests |
+| `app.js` | Harness and platform descriptions and notes, selection, detail cards, live announcements, scroll cues and deep links. Also loads in Node via `require` for the tests |
 | `tests/selfcheck.mjs` | Headless self-check |
 
 ## Sections
@@ -21,12 +21,13 @@ It's plain HTML, CSS and JavaScript with no build step, backend, CDN, external f
    - **Tools → Tools and skills** (capabilities the harness lets the model use), each tool mapped to an agent capability: wrench → file edits, hammer → shell commands, power tool → MCP servers and APIs, iPhone → voice and messaging, computer → browser and desktop control.
 2. **Bodies compared: harness capabilities.** Two sub-sections, each with its own matrix, detail card and selection:
    - **Coding harnesses.** One row per harness and one column per capability: file edit, shell, browser, MCP, headless/CI, desktop GUI, voice, memory. Harnesses: Claude CLI (`claude -p`, headless), Claude Code, the Claude desktop app, GitHub Copilot (IDE), Copilot CLI, Cursor, OpenAI Codex CLI, Gemini CLI, Grok Build and Windsurf. A legend sits below it.
-   - **Agentic harnesses.** Always-on, persistent agent platforms that host named agents with their own identity, memory, schedules and channels. Columns: example agents, persistent memory, schedules/routines, messaging channels (email, Slack, SMS and chat apps), voice, multi-agent, own identity. Platforms and example agents:
-     - **OpenClaw** (formerly ClawdBot): Crockpot.
-     - **Muse**, shown as Muse → Dot: Dot.
-     - **Grok Bot**, hosting a multi-agent flock: Vex (chief of staff) and Forge (dev director).
-     - **Lindy** (approximate): user-built assistants.
-     - **Letta** (approximate): user-defined stateful agents.
+   - **Agentic harnesses.** Always-on, persistent agent platforms that run agents with their own identity, memory, schedules and channels. Columns: persistent memory, schedules/routines, messaging channels (email, Slack, SMS and chat apps), voice, multi-agent, own identity. Platforms:
+     - **OpenClaw** (formerly ClawdBot).
+     - **Meta (Muse)**, limited public detail, so every cell is Varies.
+     - **Dots**, limited public detail, so every cell is Varies.
+     - **Grok Bot**, multi-agent by design.
+     - **Lindy** (approximate).
+     - **Letta** (approximate).
 
      Lindy and Letta are well-known always-on / persistent agent platforms added as comparison points. It uses the same legend as the coding matrix.
 
@@ -46,13 +47,13 @@ The coding matrix is **approximate as of December 2026**. The **agentic-harness 
 Both matrices behave the same way and keep separate selections, so one coding harness and one agentic platform can be selected at once.
 
 - Every row is always shown. Each harness or platform name is a toggle button (`aria-pressed`). Click, tap, or press Enter or Space to select it; select it again to clear the selection.
-- The selected row gets an accent background and a left accent bar, the other rows in that matrix dim slightly, and the matrix's detail card shows the description, a capability summary grouped by value, and notes. For agentic platforms the card also shows the example agents as chips. The same treatment applies on desktop, mobile, keyboard and touch.
-- A polite live region announces the selection, its example agents (for platforms) and its capability summary.
+- The selected row gets an accent background and a left accent bar, the other rows in that matrix dim slightly, and the matrix's detail card shows the description, a capability summary grouped by value, and notes. The same treatment applies on desktop, mobile, keyboard and touch.
+- A polite live region announces the selection and its capability summary.
 - Keyboard: Tab to a name, Up/Down/Home/End to move between the buttons of that matrix, Esc to clear its selection. Focus is always visible.
 - On narrow screens each matrix scrolls sideways inside its own container (keyboard-focusable), with the name column pinned, a "swipe or scroll sideways" cue and a right-edge fade while more columns are hidden. The page itself never scrolls sideways.
 - Deep links: `index.html#harness=<id>` preselects a coding harness, `index.html#platform=<id>` preselects an agentic platform, and `#harness=<id>&platform=<id>` does both. The hash follows the selections.
   - Harness ids: `claude-cli`, `claude-code`, `claude-desktop`, `copilot-ide`, `copilot-cli`, `cursor`, `codex-cli`, `gemini-cli`, `grok-build`, `windsurf`.
-  - Platform ids: `openclaw`, `muse`, `grok-bot`, `lindy`, `letta`.
+  - Platform ids: `openclaw`, `meta-muse`, `dots`, `grok-bot`, `lindy`, `letta`. The old id `muse` still works as an alias for `meta-muse` and is rewritten in the hash.
 
 ## Run locally
 
@@ -73,7 +74,8 @@ The self-check uses `node:test` to verify:
 - the "Coding harnesses" and "Agentic harnesses" sub-headings, in order, each above its matrix
 - the coding harness list is unchanged; every harness has a row with a toggle button, and a description and notes in `app.js`
 - the coding matrix columns, one legend value per cell, the legend itself and the "approximate as of December 2026" note on the page and in this README
-- the agentic platforms OpenClaw, Muse and Grok Bot with toggle buttons and their example agents Crockpot, Dot, Vex and Forge; 1 to 3 extra platforms, each marked approximate
+- the agentic platforms OpenClaw, Meta (Muse), Dots, Grok Bot, Lindy and Letta as separate rows with toggle buttons, in order, with Lindy and Letta marked approximate, and the `muse` deep-link alias
+- the agentic matrix has only the platform column and the capability columns (no per-platform agent list), and no personal agent names appear in the shipped files or this README
 - the agentic capability columns, one legend value per cell, matching data in `app.js`, and the agentic "approximate as of December 2026" note on the page and in this README
 - the accessibility hooks for both matrices: live region, detail cards, focusable scroll regions, scroll cues, selection and dimming styles, focus styles
 - no leftover code from earlier versions of the model

@@ -202,7 +202,7 @@
       </div>
 
       <h3 class="subhead subhead-agentic" id="agentic-title">Agentic harnesses</h3>
-      <p class="sub-intro">Always-on, persistent agent platforms. Instead of waiting for a coding task, they host named agents with their own identity, memory, schedules and channels. Select a platform to highlight it and see its example agents and details.</p>
+      <p class="sub-intro">Always-on, persistent agent platforms. Instead of waiting for a coding task, they run agents with their own identity, memory, schedules and channels. Select a platform to highlight it and see its details.</p>
 
       <p class="scroll-cue" id="agent-scroll-cue"><span aria-hidden="true">&harr;</span> Swipe or scroll sideways to see every column.</p>
       <div class="matrix-scroll" id="agent-matrix-scroll" role="region" aria-labelledby="agent-matrix-caption" tabindex="0">
@@ -211,7 +211,6 @@
           <thead>
             <tr>
               <th scope="col" class="col-harness">Platform</th>
-              <th scope="col" class="col-agents">Example agents</th>
               <th scope="col" data-cap="memory">Persistent memory</th>
               <th scope="col" data-cap="schedules">Schedules / routines</th>
               <th scope="col" data-cap="channels">Messaging channels</th>
@@ -223,27 +222,26 @@
           <tbody>
             <tr data-platform="openclaw">
               <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="openclaw" aria-pressed="false"><span class="h-name">OpenClaw</span><span class="h-vendor">formerly ClawdBot</span></button></th>
-              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">Crockpot</li></ul></td>
               <td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td>
             </tr>
-            <tr data-platform="muse">
-              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="muse" aria-pressed="false"><span class="h-name">Muse</span><span class="h-vendor">Muse &rarr; Dot</span></button></th>
-              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">Dot</li></ul></td>
-              <td><span class="v partial">Partial</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td>
+            <tr data-platform="meta-muse">
+              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="meta-muse" aria-pressed="false"><span class="h-name">Meta (Muse)</span><span class="h-vendor">limited public detail</span></button></th>
+              <td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td>
+            </tr>
+            <tr data-platform="dots">
+              <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="dots" aria-pressed="false"><span class="h-name">Dots</span><span class="h-vendor">limited public detail</span></button></th>
+              <td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td>
             </tr>
             <tr data-platform="grok-bot">
               <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="grok-bot" aria-pressed="false"><span class="h-name">Grok Bot</span><span class="h-vendor">multi-agent flock</span></button></th>
-              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">Vex <span class="agent-role">chief of staff</span></li><li class="chip agent-chip">Forge <span class="agent-role">dev director</span></li></ul></td>
               <td><span class="v partial">Partial</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td>
             </tr>
             <tr data-platform="lindy">
               <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="lindy" aria-pressed="false"><span class="h-name">Lindy</span><span class="h-vendor">approximate</span></button></th>
-              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">User-built assistants</li></ul></td>
               <td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td>
             </tr>
             <tr data-platform="letta">
               <th scope="row"><button type="button" class="harness-btn platform-btn" data-platform="letta" aria-pressed="false"><span class="h-name">Letta</span><span class="h-vendor">approximate</span></button></th>
-              <td class="agents"><ul class="agent-chips" aria-label="Example agents"><li class="chip agent-chip">User-defined stateful agents</li></ul></td>
               <td><span class="v yes">Yes</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v varies">Varies</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td>
             </tr>
           </tbody>
@@ -251,10 +249,10 @@
       </div>
 
       <p class="legend-ref">Values use the same legend as the coding matrix above.</p>
-      <p class="approx-note"><strong>Agentic-harness values are approximate as of December 2026.</strong> These platforms are newer and less documented than the coding harnesses; Lindy and Letta are added as well-known comparison points and are approximate, and anything uncertain is marked Partial or Varies.</p>
+      <p class="approx-note"><strong>Agentic-harness values are approximate as of December 2026.</strong> These platforms are newer and less documented than the coding harnesses; Meta (Muse) and Dots have limited public detail, Lindy and Letta are added as well-known comparison points and are approximate, and anything uncertain is marked Partial or Varies.</p>
 
       <div class="detail-card" id="agent-detail-card">
-        <p class="detail-hint">Select a platform name in the matrix to see its description, example agents, capability summary and notes here.</p>
+        <p class="detail-hint">Select a platform name in the matrix to see its description, capability summary and notes here.</p>
       </div>
     </section>
   </main>
