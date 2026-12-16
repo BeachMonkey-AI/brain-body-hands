@@ -282,6 +282,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .grip-table .current { background: rgba(79, 209, 197, 0.1); }
 .grip-table thead th.current { color: var(--finger); }
 .grip-table .by { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.grip-table .badge-short { display: none; }
 
 .legend { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.88rem; color: var(--muted); }
 .legend li { display: flex; align-items: center; gap: 6px; }
@@ -322,6 +323,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .break-mark { stroke: var(--none); stroke-width: 3.5; stroke-linecap: round; }
 
 .site-footer { padding: 26px 0 40px; color: var(--muted); font-size: 0.9rem; }
+.site-footer code { white-space: nowrap; }
 code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 5px; }
 
 @media (max-width: 560px) {
@@ -331,6 +333,15 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; backgrou
   .body-sub { display: none; }
   .site-header { padding-top: 28px; }
   .seg-btn { padding: 9px 10px; }
+  /* Grip table: fit every column in ~360-390px without sideways scrolling */
+  .grip-table { table-layout: fixed; font-size: 0.8rem; }
+  .grip-table th, .grip-table td { padding: 6px 3px; overflow-wrap: anywhere; }
+  .grip-table thead th { font-size: 0.68rem; letter-spacing: 0.02em; }
+  .grip-table thead th:first-child { width: 28%; }
+  .grip-table .badge { white-space: normal; font-size: 0.7rem; padding: 2px 6px; line-height: 1.25; border-radius: 8px; overflow-wrap: normal; }
+  .grip-table .badge-long { display: none; }
+  .grip-table .badge-short { display: inline; }
+  .grip-table .by { font-size: 0.68rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -88,9 +88,19 @@ test("index.html has no external http(s) scripts, styles or fonts", () => {
 });
 
 test("local assets use relative paths", () => {
-  const refs = [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+  const refs = [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((r) => !r.startsWith("data:"));
   assert.ok(refs.length >= 3);
   for (const r of refs) assert.doesNotMatch(r, /^(\/|[a-z]+:)/i, `${r} is relative`);
+});
+
+test("index.html declares an inline SVG favicon (no /favicon.ico request)", () => {
+  assert.match(html, /<link\b[^>]*rel="icon"[^>]*href="data:image\/svg\+xml,/);
+});
+
+test("every grip has a short label for narrow screens", () => {
+  for (const g of Object.values(M.GRIPS)) assert.ok(g.short && g.short.length <= g.label.length);
 });
 
 test("header and sections exist in order: Brain, Body, Hands, Colony", () => {

@@ -525,7 +525,9 @@
           var a = M.findAppendage(bodyId, aid);
           return a.label + " " + a.kind;
         }).join(", ");
-        html += '<td data-col="' + bodyId + '"><span class="badge ' + r.grip + '">' + M.GRIPS[r.grip].label + "</span>" +
+        var g = M.GRIPS[r.grip];
+        html += '<td data-col="' + bodyId + '"><span class="badge ' + r.grip + '"><span class="badge-long">' + g.label +
+          '</span><span class="badge-short">' + g.short + "</span></span>" +
           '<span class="by">' + escapeHtml(by || (bodyId === "fish" ? "no tentacle" : "no matching tentacle")) + "</span></td>";
       });
       tr.innerHTML = html;

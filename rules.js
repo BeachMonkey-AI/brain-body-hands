@@ -42,9 +42,9 @@
   ];
 
   var GRIPS = {
-    firm: { id: "firm", label: "Firm grip", detail: "Structured, exact, repeatable." },
-    fumble: { id: "fumble", label: "Fumbles", detail: "Slow, costly, brittle." },
-    none: { id: "none", label: "Can't hold it", detail: "No tentacle can grip it." }
+    firm: { id: "firm", label: "Firm grip", short: "Firm", detail: "Structured, exact, repeatable." },
+    fumble: { id: "fumble", label: "Fumbles", short: "Fumbles", detail: "Slow, costly, brittle." },
+    none: { id: "none", label: "Can't hold it", short: "Can't hold", detail: "No tentacle can grip it." }
   };
 
   var BODIES = {
