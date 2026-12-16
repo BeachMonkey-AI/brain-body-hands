@@ -24,32 +24,56 @@ const sectionHtml = (id) => {
   return html.slice(start, html.indexOf("</section>", start));
 };
 
-test("title, header and the two sections exist in order", () => {
+test("title, header and the three sections exist in order: Body, Brain, Tools", () => {
   assert.match(html, /<title>Brain, Body, Hands<\/title>/);
   assert.match(html, /<h1>Brain, Body, Hands<\/h1>/);
-  const a = html.indexOf('<section id="taxonomy"');
-  const b = html.indexOf('<section id="harnesses"');
-  assert.ok(a > 0 && b > a, "taxonomy comes before the harness matrix");
+  const body = html.indexOf('<section id="body"');
+  const brain = html.indexOf('<section id="brain"');
+  const tools = html.indexOf('<section id="tools"');
+  assert.ok(body > 0 && brain > body && tools > brain, "body, then brain, then tools");
+  const headings = [...html.matchAll(/<h2 id="(\w+)-title"><span class="num" aria-hidden="true">(\d)<\/span>/g)].map((m) => `${m[2]}:${m[1]}`);
+  assert.deepEqual(headings, ["1:body", "2:brain", "3:tools"], "section numbers follow the new order");
+  assert.match(html, /<a class="skip-link" href="#body">/);
 });
 
-test("taxonomy has Brain, Body and Tools rows with icons and agent terms", () => {
-  const tax = sectionHtml("taxonomy");
-  for (const [id, term, agent] of [["tax-brain", "Brain", "LLM model"], ["tax-body", "Body", "Agent harness"], ["tax-tools", "Tools", "Tools and skills"]]) {
-    const start = tax.indexOf(`id="${id}"`);
-    assert.ok(start > 0, `${id} row present`);
-    const row = tax.slice(start, tax.indexOf('class="tax-row', start + 1) > 0 ? tax.indexOf('class="tax-row', start + 1) : undefined);
+test("header summary leads with the body", () => {
+  const summary = text(html.slice(html.indexOf('class="summary"'), html.indexOf("</p>", html.indexOf('class="summary"'))));
+  const body = summary.indexOf("body"), brain = summary.indexOf("brain"), tools = summary.indexOf("tools");
+  assert.ok(body > 0 && body < brain && brain < tools, "summary names body, then brain, then tools");
+  assert.match(summary, /locked to one vendor/);
+});
+
+test("each section opens with its taxonomy row: icon, human term and agent term", () => {
+  for (const [section, id, term, agent] of [["body", "tax-body", "Body", "Agent harness"], ["brain", "tax-brain", "Brain", "LLM model"], ["tools", "tax-tools", "Tools", "Tools and skills"]]) {
+    const sec = sectionHtml(section);
+    const start = sec.indexOf(`id="${id}"`);
+    assert.ok(start > 0, `${id} row in #${section}`);
+    const row = sec.slice(start);
     assert.match(row, /<svg\b/, `${id} has an inline SVG icon`);
     assert.match(text(row), new RegExp(`\\b${term}\\b`));
     assert.match(text(row), new RegExp(agent));
   }
-  assert.match(text(tax), /reasoning/i, "brain maps to reasoning");
+  assert.match(text(sectionHtml("brain")), /reasoning/i, "brain maps to reasoning");
 });
 
-test("taxonomy examples: brains, bodies and tools", () => {
-  const t = text(sectionHtml("taxonomy"));
-  for (const ex of ["GPT", "Claude", "Gemini", "Grok", "Llama"]) assert.match(t, new RegExp(`\\b${ex}\\b`), `brain example ${ex}`);
-  for (const ex of ["Claude Code", "GitHub Copilot", "Cursor", "Codex CLI", "Grok Build"]) assert.ok(t.includes(ex), `body example ${ex}`);
+test("taxonomy examples: bodies, brains and tools", () => {
+  const b = text(sectionHtml("body"));
+  for (const ex of ["Claude Code", "GitHub Copilot", "Cursor", "Codex CLI", "Gemini CLI", "Grok Build", "Windsurf"]) assert.ok(b.includes(ex), `body example ${ex}`);
+  const br = text(sectionHtml("brain"));
+  for (const ex of ["GPT", "Claude", "Gemini", "Grok", "Llama"]) assert.match(br, new RegExp(`\\b${ex}\\b`), `brain example ${ex}`);
+  const t = text(sectionHtml("tools"));
   for (const ex of ["Wrench", "Hammer", "Power tool", "iPhone", "Computer"]) assert.ok(t.includes(ex), `tool example ${ex}`);
+});
+
+test("the old model-swap line is gone and the lock-in line replaces it", () => {
+  for (const f of SHIPPED) {
+    assert.doesNotMatch(read(f), /Swap GPT for Claude/i, `${f} still has the old swap line`);
+    assert.doesNotMatch(read(f), /reach stays the same/i, `${f} still says reach stays the same`);
+  }
+  const quote = text(sectionHtml("brain").match(/<blockquote class="quote">([\s\S]*?)<\/blockquote>/)[1]);
+  assert.match(quote, /only where the body lets you/);
+  assert.match(quote, /Claude Code, Codex CLI and Gemini CLI lock the brain to their own vendor/);
+  assert.match(quote, /Multi-model harnesses such as Cursor and GitHub Copilot let you swap/);
 });
 
 test("no calculator anywhere", () => {
@@ -126,8 +150,8 @@ test("selection is accessible: live region, detail card, scroll container", () =
   assert.match(css, /:focus-visible/);
 });
 
-test("section 2 has the Coding harnesses and Agentic harnesses sub-headings, in order", () => {
-  const sec = sectionHtml("harnesses");
+test("section 1 has the Coding harnesses and Agentic harnesses sub-headings, in order", () => {
+  const sec = sectionHtml("body");
   const coding = sec.indexOf(">Coding harnesses</h3>");
   const agentic = sec.indexOf(">Agentic harnesses</h3>");
   assert.ok(coding > 0, "Coding harnesses sub-heading");
@@ -144,7 +168,8 @@ test("coding matrix harness list is unchanged", () => {
 });
 
 const REQUIRED_PLATFORMS = {
-  "openclaw": /^OpenClaw formerly ClawdBot$/,
+  "openclaw": /^OpenClaw formerly Clawdbot, then Moltbot$/,
+  "hermes": /^Hermes Nous Research, open source$/,
   "meta-muse": /^Meta \(Muse\)/,
   "dots": /^Dots\b/,
   "grok-bot": /^Grok Bot\b/,
@@ -224,10 +249,203 @@ test("agentic matrix has its own accessible selection hooks", () => {
   assert.match(appJs, /#agent-matrix/);
 });
 
-test("no leftover creature, appendage or colony code", () => {
-  const banned = /octopus|crab|fish|tentacle|pincer|colony|mycelium|rules\.js|window\.BBH/i;
+// Verified cell values, approximate as of December 2026.
+const cellsOf = (body) => [...body.matchAll(/<td><span class="v (\w+)">(\w+)<\/span><\/td>/g)].map((m) => m[2]);
+const EXPECTED_CODING = {
+  "claude-cli":     ["Yes", "Yes", "Partial", "Yes", "Yes", "No", "No", "Yes"],
+  "claude-code":    ["Yes", "Yes", "Partial", "Yes", "Yes", "Partial", "Varies", "Yes"],
+  "claude-desktop": ["Partial", "Partial", "Yes", "Yes", "Partial", "Yes", "Yes", "Yes"],
+  "copilot-ide":    ["Yes", "Yes", "Partial", "Yes", "Partial", "Yes", "Partial", "Yes"],
+  "copilot-cli":    ["Yes", "Yes", "Partial", "Yes", "Yes", "No", "Yes", "Yes"],
+  "cursor":         ["Yes", "Yes", "Yes", "Yes", "Partial", "Yes", "Yes", "Yes"],
+  "codex-cli":      ["Yes", "Yes", "Partial", "Yes", "Yes", "Partial", "Varies", "Yes"],
+  "gemini-cli":     ["Yes", "Yes", "Partial", "Yes", "Yes", "No", "No", "Yes"],
+  "grok-build":     ["Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes"],
+  "windsurf":       ["Yes", "Yes", "Yes", "Yes", "No", "Yes", "Yes", "Yes"]
+};
+const EXPECTED_AGENTIC = {
+  "openclaw":  ["Yes", "Yes", "Yes", "Partial", "Yes", "Yes"],
+  "hermes":    ["Yes", "Yes", "Yes", "Yes", "Yes", "Yes"],
+  "meta-muse": ["Yes", "Varies", "Yes", "Yes", "Varies", "Varies"],
+  "dots":      ["Yes", "Yes", "Yes", "Yes", "Partial", "Yes"],
+  "grok-bot":  ["Yes", "Yes", "Yes", "Yes", "Yes", "Yes"],
+  "lindy":     ["Yes", "Yes", "Yes", "Yes", "Partial", "Yes"],
+  "letta":     ["Yes", "Yes", "Varies", "Varies", "Yes", "Yes"]
+};
+
+test("coding matrix cells match the verified values", () => {
+  for (const [id, want] of Object.entries(EXPECTED_CODING)) assert.deepEqual(cellsOf(rows.find((r) => r.id === id).body), want, id);
+});
+
+test("agentic matrix cells match the verified values", () => {
+  for (const [id, want] of Object.entries(EXPECTED_AGENTIC)) assert.deepEqual(cellsOf(platformRows.find((r) => r.id === id).body), want, id);
+});
+
+test("corrected descriptions and notes", () => {
+  const H = App.HARNESSES, P = App.PLATFORMS;
+  assert.doesNotMatch(H["grok-build"].notes, /less documented|most cells are marked Varies/);
+  assert.doesNotMatch(H["grok-build"].description, /for Grok models/);
+  assert.doesNotMatch(H["gemini-cli"].notes, /save-memory/);
+  assert.match(H["gemini-cli"].notes, /Markdown memory files/);
+  assert.match(H["copilot-ide"].notes, /Copilot Memory/);
+  assert.doesNotMatch(H["copilot-ide"].notes, /mostly custom instruction files/);
+  assert.match(H["copilot-cli"].notes, /Copilot Memory/);
+  assert.match(H["codex-cli"].notes, /Codex Memories/);
+  assert.match(H["codex-cli"].description, /Apache-2\.0/);
+  assert.match(H["claude-desktop"].notes, /browser built into the app/);
+  assert.match(H["windsurf"].notes, /Windsurf Browser/);
+  assert.doesNotMatch(H["windsurf"].notes, /limited browser reach/);
+  assert.match(P["openclaw"].description, /formerly Clawdbot, then Moltbot, then OpenClaw/);
+  assert.match(P["dots"].description, /^OpenAI's/);
+  assert.match(P["meta-muse"].description, /Meta's personal AI agent/);
+  for (const f of SHIPPED) assert.doesNotMatch(read(f), /limited public detail|public detail is limited|ClawdBot/, `${f} has a stale note`);
+});
+
+const FAMILIES = ["claude", "gpt", "gemini", "grok", "other"];
+const ALL_BODIES = [...Object.keys(REQUIRED_HARNESSES), ...Object.keys(REQUIRED_PLATFORMS)];
+
+test("brain availability per body: lock-in and multi-model harnesses", () => {
+  assert.deepEqual(App.BRAIN_FAMILIES.map((f) => f.id), FAMILIES);
+  assert.deepEqual(Object.keys(App.BRAINS).sort(), [...ALL_BODIES].sort(), "every body has brain data");
+  const lockedTo = (id, vendor, family) => {
+    const b = App.BRAINS[id];
+    assert.equal(b.choice, "locked", `${id} is locked`);
+    assert.equal(App.choiceLabel(b), `Locked to ${vendor}`);
+    for (const f of FAMILIES) assert.equal(b.models[f], f === family ? "Yes" : "No", `${id} ${f}`);
+  };
+  for (const id of ["claude-cli", "claude-code", "claude-desktop"]) lockedTo(id, "Anthropic", "claude");
+  lockedTo("codex-cli", "OpenAI", "gpt");
+  lockedTo("gemini-cli", "Google", "gemini");
+  for (const id of ["cursor", "copilot-ide", "copilot-cli"]) {
+    assert.equal(App.BRAINS[id].choice, "multi", `${id} is multi-model`);
+    for (const f of ["claude", "gpt", "gemini", "grok"]) assert.equal(App.BRAINS[id].models[f], "Yes", `${id} offers ${f}`);
+  }
+  assert.equal(App.BRAINS["grok-build"].choice, "multi");
+  assert.equal(App.BRAINS["windsurf"].choice, "multi");
+  assert.equal(App.BRAINS["openclaw"].choice, "multi");
+  assert.equal(App.BRAINS["letta"].choice, "multi");
+  assert.equal(App.BRAINS["hermes"].choice, "multi");
+  assert.deepEqual(App.BRAINS["hermes"].models, { claude: "Yes", gpt: "Yes", gemini: "Varies", grok: "Varies", other: "Yes" });
+  for (const id of ["meta-muse", "dots", "grok-bot", "lindy"]) {
+    assert.equal(App.BRAINS[id].choice, "varies", `${id} varies`);
+    for (const f of FAMILIES) assert.equal(App.BRAINS[id].models[f], "Varies");
+  }
+  for (const [id, b] of Object.entries(App.BRAINS)) {
+    assert.ok(b.note && b.note.length > 15, `${id} has a brain note`);
+    assert.doesNotMatch(b.note, /\d+\.\d/, `${id} brain note avoids version numbers`);
+  }
+});
+
+test("brain table in section 2 mirrors the brain data, with one row per body", () => {
+  const sec = sectionHtml("brain");
+  assert.match(sec, /<table class="matrix brain-matrix" id="brain-matrix">/, "reuses the matrix highlight styles");
+  const head = sec.slice(sec.indexOf("<thead>"), sec.indexOf("</thead>"));
+  const cols = [...head.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g)].map((m) => m[1].trim());
+  assert.deepEqual(cols, ["Body", "Brain choice", "Claude", "GPT", "Gemini", "Grok", "Other"]);
+  const brainRows = [...sec.matchAll(/<tr data-kind="(harness|platform)" data-body="([a-z0-9-]+)">([\s\S]*?)<\/tr>/g)];
+  assert.deepEqual(brainRows.map((m) => m[2]), ALL_BODIES, "same bodies, same order as section 1");
+  for (const [, kind, id, body] of brainRows) {
+    assert.equal(kind, REQUIRED_HARNESSES[id] ? "harness" : "platform", `${id} kind`);
+    assert.match(body, new RegExp(`<button type="button" class="harness-btn body-btn" data-kind="${kind}" data-body="${id}" aria-pressed="false">`));
+    const b = App.BRAINS[id];
+    const choice = body.match(/<span class="choice (\w+)">([^<]+)<\/span>/);
+    assert.equal(choice[1], b.choice, `${id} choice class`);
+    assert.equal(choice[2], App.choiceLabel(b), `${id} choice label`);
+    assert.deepEqual(cellsOf(body), FAMILIES.map((f) => b.models[f]), `${id} family cells`);
+  }
+});
+
+test("brain panel: chips for every family, a status badge and a note", () => {
+  const sec = sectionHtml("brain");
+  assert.match(sec, /id="brain-panel"/);
+  assert.match(sec, /id="brain-choice"/);
+  assert.match(sec, /id="brain-note"/);
+  const chips = [...sec.matchAll(/<li class="brain-chip" data-brain="(\w+)">/g)].map((m) => m[1]);
+  assert.deepEqual(chips, FAMILIES);
+  assert.match(css, /\.brain-chip\[data-state="yes"\]/);
+  assert.match(css, /\.brain-chip\[data-state="no"\][^{]*\{[^}]*opacity/);
+  assert.match(appJs, /Not available/);
+  assert.match(appJs, /Available/);
+});
+
+test("deep links: harness, platform, both, the muse alias and plain anchors", () => {
+  assert.deepEqual(App.parseHash("#harness=cursor", ""), { harness: "cursor", platform: null, aliased: false });
+  assert.deepEqual(App.parseHash("#platform=openclaw", ""), { harness: null, platform: "openclaw", aliased: false });
+  assert.deepEqual(App.parseHash("#harness=cursor&platform=openclaw", ""), { harness: "cursor", platform: "openclaw", aliased: false });
+  assert.deepEqual(App.parseHash("#platform=muse", ""), { harness: null, platform: "meta-muse", aliased: true });
+  assert.deepEqual(App.parseHash("#harness=nope&platform=nope", ""), { harness: null, platform: null, aliased: false });
+  assert.deepEqual(App.parseHash("", "?harness=codex-cli"), { harness: "codex-cli", platform: null, aliased: false });
+  assert.equal(App.parseHash("#body", ""), null, "the skip-link anchor leaves selections alone");
+  for (const id of ALL_BODIES) {
+    const key = REQUIRED_HARNESSES[id] ? "harness" : "platform";
+    assert.equal(App.parseHash(`#${key}=${id}`, "")[key], id, `#${key}=${id}`);
+  }
+  assert.match(html, /#harness=cursor&amp;platform=openclaw/, "footer documents the combined link");
+});
+
+test("no leftover creature, grip or colony code (the octopus returns only as a body type)", () => {
+  const banned = /crab|fish|tentacle|pincer|colony|mycelium|grip|fumble|rules\.js|window\.BBH/i;
   for (const f of SHIPPED) assert.doesNotMatch(read(f), banned, `${f} has leftovers`);
   assert.ok(!existsSync(join(root, "rules.js")), "rules.js removed");
+  const octopus = [...html.matchAll(/octopus/gi)].map((m) => m.index);
+  const agentic = sectionHtml("body");
+  const figStart = html.indexOf('id="body-type-agentic"');
+  const figEnd = html.indexOf("</figure>", figStart);
+  assert.ok(octopus.length > 0 && octopus.every((i) => i > figStart && i < figEnd), "octopus only in the agentic body-type figure");
+  assert.ok(agentic.includes('id="body-type-agentic"'));
+  assert.doesNotMatch(appJs + css, /octopus/i, "no octopus logic in app.js or styles.css");
+});
+
+test("section 1 introduces the two body types with accessible figures, before the matrices", () => {
+  const sec = sectionHtml("body");
+  const types = sec.indexOf(">Two body types</h3>");
+  assert.ok(types > 0 && types < sec.indexOf(">Coding harnesses</h3>"), "body types come before the coding matrix");
+  for (const [type, name, title] of [["simple", "Simple chat body", /human figure with two arms/], ["agentic", "Fully agentic body", /octopus with many arms/]]) {
+    const start = sec.indexOf(`id="body-type-${type}"`);
+    assert.ok(start > 0, `${type} figure`);
+    const fig = sec.slice(start, sec.indexOf("</figure>", start));
+    assert.match(fig, new RegExp(`<svg class="bt-figure"[^>]*role="img"[^>]*aria-labelledby="bt-${type}-title bt-${type}-desc"`), `${type} svg is an accessible image`);
+    assert.match(fig, new RegExp(`<title id="bt-${type}-title">[^<]*</title>`));
+    assert.match(fig, title);
+    assert.match(fig, new RegExp(`<h4 class="bt-name">${name}</h4>`));
+  }
+  const simple = text(sec.slice(sec.indexOf('id="body-type-simple"'), sec.indexOf('id="body-type-agentic"')));
+  assert.match(simple, /you ask/);
+  assert.match(simple, /it answers/);
+  const agentic = sec.slice(sec.indexOf('id="body-type-agentic"'));
+  for (const arm of ["shell", "files", "browser", "MCP", "schedules", "sub-agents"]) assert.match(agentic, new RegExp(`<text class="bt-label"[^>]*>${arm}</text>`), `octopus arm ${arm}`);
+  assert.match(css, /\.body-types\s*\{[^}]*grid-template-columns/);
+  assert.match(css, /@media \(max-width: 860px\)[\s\S]*?\.body-types\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/, "figures stack on mobile");
+});
+
+test("every harness and platform has a body type, shown under its figure and in the detail card", () => {
+  assert.deepEqual(Object.keys(App.BODY_TYPES).sort(), [...ALL_BODIES].sort(), "one body type per body");
+  for (const [id, t] of Object.entries(App.BODY_TYPES)) assert.ok(["simple", "agentic", "partial"].includes(t), `${id}: ${t}`);
+  assert.deepEqual(Object.keys(App.BODY_TYPE_LABELS).sort(), ["agentic", "partial", "simple"]);
+  for (const id of ["claude-code", "codex-cli", "cursor", "openclaw", "hermes"]) assert.equal(App.BODY_TYPES[id], "agentic", id);
+  for (const id of ["claude-desktop", "copilot-ide"]) assert.equal(App.BODY_TYPES[id], "partial", id);
+  const listIds = (type) => {
+    const start = html.indexOf(`id="bt-list-${type}"`);
+    return [...html.slice(start, html.indexOf("</ul>", start)).matchAll(/<button type="button" class="type-btn" data-kind="(harness|platform)" data-body="([a-z0-9-]+)" aria-pressed="false">/g)]
+      .map((m) => { assert.equal(m[1], REQUIRED_HARNESSES[m[2]] ? "harness" : "platform", `${m[2]} kind`); return m[2]; });
+  };
+  const simple = listIds("simple"), agentic = listIds("agentic");
+  for (const id of ALL_BODIES) {
+    const t = App.BODY_TYPES[id];
+    assert.equal(simple.includes(id), t !== "agentic", `${id} under the simple figure`);
+    assert.equal(agentic.includes(id), t !== "simple", `${id} under the agentic figure`);
+  }
+  assert.match(html, /Plain chat in any chat app/);
+  assert.match(appJs, /detail-type/);
+  assert.match(appJs, /Body type: /, "the live announcement names the body type");
+  assert.match(css, /\.btype\.partial/);
+});
+
+test("Hermes is a verified agentic platform row", () => {
+  const P = App.PLATFORMS.hermes;
+  assert.equal(P.name, "Hermes");
+  assert.match(P.description, /Nous Research's open-source \(MIT\)/);
+  assert.equal(App.parseHash("#platform=hermes", "").platform, "hermes");
 });
 
 test("no external http(s) assets", () => {
