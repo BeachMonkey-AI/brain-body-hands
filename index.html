@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brain, Body, Hands</title>
+  <meta name="description" content="An interactive model of LLM agent systems: the brain thinks, the body reaches, the hands hold the tools.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#brain">Skip to the model</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">An interactive model of LLM agent systems</p>
+      <h1>Brain, Body, Hands</h1>
+      <p class="summary">The LLM is the brain that thinks, the harness is the body that reaches, and tools are the hands it holds. Many of them together grow into a colony.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="workbench">
+
+      <!-- 1. BRAIN -->
+      <section id="brain" class="panel" aria-labelledby="brain-title">
+        <h2 id="brain-title"><span class="num" aria-hidden="true">1</span> The brain</h2>
+        <p>The LLM thinks, but it can't touch anything on its own. Brains are interchangeable. Pick one to mount in the harness.</p>
+        <div class="chip-row" role="group" aria-label="Choose the brain (LLM)">
+          <button type="button" class="brain-btn" data-brain="gpt" aria-pressed="false"><span class="dot" aria-hidden="true"></span>GPT</button>
+          <button type="button" class="brain-btn" data-brain="claude" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Claude</button>
+          <button type="button" class="brain-btn" data-brain="gemini" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Gemini</button>
+          <button type="button" class="brain-btn" data-brain="grok" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Grok</button>
+          <button type="button" class="brain-btn" data-brain="llama" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Llama</button>
+        </div>
+        <p class="reach-note" id="reach-note">Installed: Claude. Reach unchanged.</p>
+        <blockquote class="quote">Swap GPT for Claude, Gemini, Grok or Llama and the reasoning changes, but what the agent can reach doesn't, because reach belongs to the body.</blockquote>
+      </section>
+
+      <!-- 2. BODY -->
+      <section id="body" class="panel" aria-labelledby="body-title">
+        <h2 id="body-title"><span class="num" aria-hidden="true">2</span> The body</h2>
+        <p>The harness is the body. Same brain, different body, different results.</p>
+        <div class="body-row" role="group" aria-label="Choose the body (harness)">
+          <button type="button" class="body-btn" data-body="octopus" aria-pressed="true">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="24" cy="17" rx="13" ry="12" class="ic-oct"/><path d="M14 26 q-6 10 -9 16 M19 28 q-2 9 -5 15 M24 29 v15 M29 28 q2 9 5 15 M34 26 q6 10 9 16" class="ic-tent"/></svg>
+            <span class="body-name">Octopus</span>
+            <span class="body-sub">Rich agent harness</span>
+          </button>
+          <button type="button" class="body-btn" data-body="crab" aria-pressed="false">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="24" cy="30" rx="14" ry="9" class="ic-crab"/><path d="M11 28 q-6 -6 -5 -16 M37 28 q6 -6 5 -16" class="ic-arm"/><path d="M3 12 q3 -8 7 -2 l-3 3 z M45 12 q-3 -8 -7 -2 l3 3 z" class="ic-claw"/></svg>
+            <span class="body-name">Crab</span>
+            <span class="body-sub">Specialized, locked down</span>
+          </button>
+          <button type="button" class="body-btn" data-body="fish" aria-pressed="false">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="21" cy="24" rx="15" ry="9" class="ic-fish"/><path d="M35 24 l10 -8 v16 z" class="ic-fish"/><circle cx="13" cy="22" r="1.8" class="ic-eye"/></svg>
+            <span class="body-name">Fish</span>
+            <span class="body-sub">Bare chat window</span>
+          </button>
+        </div>
+        <p class="body-tagline" id="body-tagline">Rich agent harness: eight tentacles, mixed fingers and pincers.</p>
+        <div class="info-panel" id="info-panel">
+          <p class="info-hint">Hover, tap or tab to a tentacle, pincer or fin to see what it can grasp.</p>
+        </div>
+        <blockquote class="quote">Put the same brain in a fish and it can only describe the work. Put it in an octopus and it can do the work.</blockquote>
+      </section>
+
+      <!-- Specimen stage: the current brain + body + held tools -->
+      <figure class="stage-wrap" id="stage-wrap" aria-labelledby="stage-caption">
+        <div class="stage" id="stage" data-body="octopus">
+          <svg id="stage-svg" viewBox="0 0 600 520" role="group" aria-label="The agent: brain mounted in its body">
+            <defs>
+              <radialGradient id="g-octo" cx="40%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#c58bf0"/>
+                <stop offset="100%" stop-color="#7a3fb8"/>
+              </radialGradient>
+              <radialGradient id="g-crab" cx="45%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#f08a5d"/>
+                <stop offset="100%" stop-color="#a8371c"/>
+              </radialGradient>
+              <radialGradient id="g-fish" cx="35%" cy="35%" r="75%">
+                <stop offset="0%" stop-color="#7cc8f2"/>
+                <stop offset="100%" stop-color="#2a6fa8"/>
+              </radialGradient>
+              <radialGradient id="g-brain" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.65"/>
+              </radialGradient>
+            </defs>
+            <g id="body-layer"></g>
+            <g id="tool-layer"></g>
+          </svg>
+          <div class="drop-hint" id="drop-hint" hidden>Drop or click to hand it to the body</div>
+        </div>
+        <figcaption id="stage-caption" class="stage-caption">Claude in an octopus. Holding nothing yet.</figcaption>
+      </figure>
+
+      <!-- 3. HANDS -->
+      <section id="hands" class="panel" aria-labelledby="hands-title">
+        <h2 id="hands-title"><span class="num" aria-hidden="true">3</span> The hands</h2>
+        <p>Plugins and tools are things the body holds. A body can only hold what its tentacles can grip. Drag a tool onto the body, or pick one and press <strong>Hand it to the body</strong>.</p>
+        <div class="tool-palette" role="group" aria-label="Tool palette">
+          <button type="button" class="tool-btn" data-tool="mcp" draggable="true" aria-pressed="false">
+            <span class="tool-badge" aria-hidden="true">MCP</span>
+            <span class="tool-text"><span class="tool-name">MCP server</span><span class="tool-detail">Calendar, email, CRM</span></span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="files" draggable="true" aria-pressed="false">
+            <span class="tool-badge" aria-hidden="true">FILE</span>
+            <span class="tool-text"><span class="tool-name">File access / code execution</span><span class="tool-detail">Read, write, run</span></span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="search" draggable="true" aria-pressed="false">
+            <span class="tool-badge" aria-hidden="true">WEB</span>
+            <span class="tool-text"><span class="tool-name">Web search</span><span class="tool-detail">Search API</span></span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="webapp" draggable="true" aria-pressed="false">
+            <span class="tool-badge" aria-hidden="true">APP</span>
+            <span class="tool-text"><span class="tool-name">Web app with no API</span><span class="tool-detail">Screen clicks only</span></span>
+          </button>
+        </div>
+        <div class="place-row">
+          <button type="button" class="action-btn primary" id="place-btn" disabled>Hand it to the body</button>
+          <button type="button" class="action-btn" id="clear-btn" disabled>Remove all tools</button>
+        </div>
+        <div class="held" aria-labelledby="held-title">
+          <h3 id="held-title">Held tools</h3>
+          <ul id="held-list" class="held-list"><li class="held-empty">Nothing held yet.</li></ul>
+        </div>
+
+        <h3>Grip table</h3>
+        <div class="table-scroll">
+          <table class="grip-table" id="grip-table">
+            <caption class="sr-only">How each body grips each tool</caption>
+            <thead><tr><th scope="col">Tool</th><th scope="col" data-col="octopus">Octopus</th><th scope="col" data-col="crab">Crab</th><th scope="col" data-col="fish">Fish</th></tr></thead>
+            <tbody id="grip-tbody"></tbody>
+          </table>
+        </div>
+        <ul class="legend" aria-label="Grip legend">
+          <li><span class="badge firm">Firm grip</span> Structured, exact, repeatable.</li>
+          <li><span class="badge fumble">Fumbles</span> Slow, costly, brittle.</li>
+          <li><span class="badge none">Can't hold it</span> No tentacle can grip it.</li>
+        </ul>
+        <p class="crab-rule" id="crab-rule"><strong>Crab rule:</strong> its two big pincers grip its niche (file access and code execution) firmly. A tool it can only clamp crudely with a pincer (web search, through its allowlisted command pincer) fumbles. A tool that needs a tentacle it doesn't have (an API finger for an MCP server, a browser for a no-API web app) can't be held.</p>
+        <blockquote class="quote">When a firm-grip version of a tool exists, such as a connector or API, hand the agent that. Use the pincer, clicking through a browser, only when nothing else fits.</blockquote>
+      </section>
+    </div>
+
+    <!-- 4. COLONY -->
+    <section id="colony" class="panel colony" aria-labelledby="colony-title">
+      <h2 id="colony-title"><span class="num" aria-hidden="true">4</span> The colony</h2>
+      <p>Many agents, each a full brain, body and hands, linked like mycelium. There's no central brain: context and results flow along threads to wherever there's demand.</p>
+      <div class="colony-controls">
+        <div class="segmented" role="group" aria-label="Network shape">
+          <button type="button" class="seg-btn" data-colony="mycelium" aria-pressed="true">Mycelium colony</button>
+          <button type="button" class="seg-btn" data-colony="router" aria-pressed="false">Single router</button>
+        </div>
+        <button type="button" class="action-btn" id="break-btn" aria-pressed="false">Break a thread</button>
+      </div>
+      <div class="colony-stage">
+        <svg id="colony-svg" viewBox="0 0 640 420" role="img" aria-labelledby="colony-status">
+          <g id="colony-edges"></g>
+          <g id="colony-packets"></g>
+          <g id="colony-nodes"></g>
+        </svg>
+      </div>
+      <p class="colony-status" id="colony-status" aria-live="polite">Mycelium: every node is autonomous, and packets take any open thread.</p>
+      <blockquote class="quote">A nervous-system or org-chart model sends every request through one router. That works when it's small, but the router becomes the bottleneck and a single point of failure. A colony routes around a broken thread, and an org chart stalls when its router does.</blockquote>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>A proof-of-concept based on Zira's guide, "Brain, Body, Hands". Deep links: add <code>#body=crab</code>, <code>#tools=mcp,webapp</code> or <code>#colony=router</code> to the URL.</p>
+    </div>
+  </footer>
+
+  <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
