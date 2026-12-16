@@ -229,6 +229,9 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; backgrou
 .pill-tip[hidden] { display: none; }
 .pill-tip-title { display: block; margin-bottom: 3px; color: #c9fff8; font-size: 0.8rem; }
 .pill-tip-body { display: block; }
+.pill-tip-list { margin: 0; padding-left: 1.1em; }
+.pill-tip-list li + li { margin-top: 4px; }
+.pill-tip-cap { color: #c9fff8; }
 
 .tax + .subhead { margin-top: 22px; }
 

@@ -256,6 +256,54 @@
     return "Varies";
   }
 
+  // Brain-table columns, used for pop-up keys and labels.
+  var BRAIN_COLS = [{ id: "choice", label: "brain choice" }].concat(BRAIN_FAMILIES.map(function (f) {
+    return { id: f.id, label: f.id === "other" ? "other models" : f.name };
+  }));
+
+  // Column label for a pop-up key "<row id>:<column id>", e.g. "claude-desktop:headless" -> "headless / CI".
+  function colLabel(key) {
+    var parts = key.split(":");
+    var cols = (HARNESSES[parts[0]] ? CAPS : AGENT_CAPS).concat(BRAIN_COLS);
+    for (var i = 0; i < cols.length; i++) if (cols[i].id === parts[1]) return cols[i].label;
+    return parts[1];
+  }
+
+  // Pop-up entries for a pill's data-tip (one or more space-separated keys), each labelled with its column.
+  // A key without a TIPS entry uses the fallback text, if any.
+  function tipEntries(spec, fallback) {
+    return String(spec || "").split(/\s+/).filter(Boolean).map(function (key) {
+      return { key: key, label: colLabel(key), text: TIPS[key] || fallback || "" };
+    }).filter(function (e) { return e.text; });
+  }
+
+  // Group a row's cell values by value, in legend order: [{ value, caps: [cap objects] }].
+  function groupCaps(values, caps) {
+    var groups = {};
+    values.forEach(function (v, i) { if (caps[i]) (groups[v] || (groups[v] = [])).push(caps[i]); });
+    return ["Yes", "Partial", "Varies", "No"]
+      .filter(function (k) { return groups[k]; })
+      .map(function (k) { return { value: k, caps: groups[k] }; });
+  }
+
+  // Pop-up for a grouped Partial / Varies pill in a detail card: the matrix text for each capability it lists.
+  function detailPillTip(id, group) {
+    if (group.value !== "Partial" && group.value !== "Varies") return null;
+    var keys = group.caps.map(function (c) { return id + ":" + c.id; }).filter(function (k) { return TIPS[k]; });
+    if (!keys.length) return null;
+    var body = HARNESSES[id] || PLATFORMS[id];
+    return { keys: keys.join(" "), title: body.name + " · " + keys.map(colLabel).join(", ") + ": " + group.value };
+  }
+
+  // Pop-up for a Varies brain-choice badge: the brain table's explanation, or else the note shown beside it.
+  function brainChoiceTip(id) {
+    var b = BRAINS[id];
+    if (!b || b.choice !== "varies") return null;
+    var key = id + ":choice";
+    var body = HARNESSES[id] || PLATFORMS[id];
+    return { keys: key, text: TIPS[key] ? "" : b.note, title: body.name + " · brain choice: " + choiceLabel(b) };
+  }
+
   // Deep links: "#harness=<id>", "#platform=<id>" and "#tip=<row id>:<column id>", joined with "&".
   // Returns null for plain anchors such as "#body". Unknown ids come back as null; the old "muse"
   // platform id maps to "meta-muse".
@@ -283,7 +331,9 @@
   var api = {
     CAPS: CAPS, HARNESSES: HARNESSES, AGENT_CAPS: AGENT_CAPS, PLATFORMS: PLATFORMS, PLATFORM_ALIASES: PLATFORM_ALIASES,
     BRAIN_FAMILIES: BRAIN_FAMILIES, BRAINS: BRAINS, choiceLabel: choiceLabel, parseHash: parseHash,
-    BODY_TYPES: BODY_TYPES, BODY_TYPE_LABELS: BODY_TYPE_LABELS, COLONY: COLONY, COLONY_LABELS: COLONY_LABELS, TIPS: TIPS
+    BODY_TYPES: BODY_TYPES, BODY_TYPE_LABELS: BODY_TYPE_LABELS, COLONY: COLONY, COLONY_LABELS: COLONY_LABELS, TIPS: TIPS,
+    BRAIN_COLS: BRAIN_COLS, colLabel: colLabel, tipEntries: tipEntries, groupCaps: groupCaps,
+    detailPillTip: detailPillTip, brainChoiceTip: brainChoiceTip
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
@@ -347,6 +397,42 @@
   var order = [];
   var lastBody = null; // { key: "harness" | "platform", id } that drives the brain panel
 
+  // Pop-up state: one shared role="tooltip" element (see "Pop-ups on Partial and Varies pills" below).
+  var tipEl = $("#pill-tip");
+  var tipState = { pill: null, pinned: false, timer: 0 };
+
+  // Give a pill a pop-up (focusable, with a cue and its keys) or take it away when tip is null.
+  function setTip(el, tip) {
+    if (!tip) {
+      ["data-tip", "data-tip-title", "data-tip-text", "tabindex"].forEach(function (a) { el.removeAttribute(a); });
+      el.classList.remove("has-tip");
+      return;
+    }
+    el.classList.add("has-tip");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("data-tip", tip.keys);
+    el.setAttribute("data-tip-title", tip.title);
+    if (tip.text) el.setAttribute("data-tip-text", tip.text);
+    else el.removeAttribute("data-tip-text");
+    wireTip(el);
+  }
+
+  // Hover, focus and tap handlers, attached once per pill; they do nothing while the pill has no pop-up.
+  function wireTip(pill) {
+    if (!tipEl || pill.tipWired) return;
+    pill.tipWired = true;
+    var has = function () { return pill.hasAttribute("data-tip"); };
+    pill.addEventListener("mouseenter", function () { if (has()) showTip(pill, false); });
+    pill.addEventListener("mouseleave", function () { if (tipState.pill === pill) hideSoon(); });
+    pill.addEventListener("focus", function () { if (has()) showTip(pill, false); });
+    pill.addEventListener("blur", function () { if (tipState.pill === pill) hideTip(); });
+    // Tap or click pins the pop-up open; a second tap closes it.
+    pill.addEventListener("click", function () {
+      if (tipState.pill === pill && tipState.pinned) hideTip();
+      else if (has()) showTip(pill, true);
+    });
+  }
+
   // Write every selection into the hash, e.g. #harness=cursor&platform=openclaw
   function syncHash() {
     var parts = order.filter(function (k) { return matrices[k].selected; }).map(function (k) { return k + "=" + matrices[k].selected; });
@@ -368,20 +454,14 @@
     matrices[cfg.key] = m;
     order.push(cfg.key);
 
-    function rowValues(id) {
-      var row = $("tr[" + attr + '="' + id + '"]', table);
-      return $$("td .v", row).map(function (v, i) { return { cap: cfg.caps[i], value: v.textContent.trim() }; });
-    }
-
     function summarize(id) {
-      var groups = { Yes: [], Partial: [], Varies: [], No: [] };
-      rowValues(id).forEach(function (c) { (groups[c.value] || (groups[c.value] = [])).push(c.cap.label); });
-      return ["Yes", "Partial", "Varies", "No"]
-        .filter(function (k) { return groups[k].length; })
-        .map(function (k) { return { value: k, caps: groups[k] }; });
+      var row = $("tr[" + attr + '="' + id + '"]', table);
+      return groupCaps($$("td .v", row).map(function (v) { return v.textContent.trim(); }), cfg.caps);
     }
+    var labels = function (g) { return g.caps.map(function (c) { return c.label; }).join(", "); };
 
     function renderCard(id) {
+      if (tipState.pill && card.contains(tipState.pill)) hideTip();
       card.innerHTML = "";
       if (!id) { card.innerHTML = hintHtml; card.classList.remove("active"); return; }
       var h = cfg.data[id];
@@ -401,7 +481,9 @@
       card.appendChild(text("p", "detail-desc", h.description));
       if (b) {
         var p = text("p", "detail-brain");
-        p.appendChild(text("span", "choice " + b.choice, choiceLabel(b)));
+        var badge = text("span", "choice " + b.choice, choiceLabel(b));
+        setTip(badge, brainChoiceTip(id));
+        p.appendChild(badge);
         p.appendChild(document.createTextNode(" " + b.note));
         card.appendChild(p);
       }
@@ -409,9 +491,11 @@
       dl.className = "detail-caps";
       summarize(id).forEach(function (g) {
         var dt = document.createElement("dt");
-        dt.appendChild(text("span", "v " + g.value.toLowerCase(), g.value));
+        var pill = text("span", "v " + g.value.toLowerCase(), g.value);
+        setTip(pill, detailPillTip(id, g));
+        dt.appendChild(pill);
         dl.appendChild(dt);
-        dl.appendChild(text("dd", null, g.caps.join(", ")));
+        dl.appendChild(text("dd", null, labels(g)));
       });
       card.appendChild(dl);
       card.appendChild(text("p", "detail-notes", h.notes));
@@ -442,7 +526,7 @@
 
       if (!opts.silent) {
         if (id) {
-          var parts = summarize(id).map(function (g) { return g.value + ": " + g.caps.join(", "); });
+          var parts = summarize(id).map(function (g) { return g.value + ": " + labels(g); });
           var colony = COLONY[id] ? ", also " + COLONY_LABELS[COLONY[id]] : "";
           announce(cfg.data[id].name + " selected. Body type: " + BODY_TYPE_LABELS[BODY_TYPES[id]] + colony + ". Brain: " + brainSentence(id) + " " + parts.join(". ") + ".");
         } else {
@@ -503,12 +587,14 @@
     var badge = $("#brain-choice");
     var note = $("#brain-note");
     if (!panel.hasAttribute("data-hint")) panel.setAttribute("data-hint", note.textContent);
+    if (tipState.pill === badge) hideTip();
 
     if (!lastBody) {
       panel.classList.remove("active");
       bodyName.textContent = "no body selected";
       badge.className = "choice none";
       badge.textContent = "Pick a body";
+      setTip(badge, null);
       note.textContent = panel.getAttribute("data-hint");
       $$(".brain-chip", panel).forEach(function (c) {
         c.removeAttribute("data-state");
@@ -522,6 +608,7 @@
     bodyName.textContent = data[lastBody.id].name;
     badge.className = "choice " + b.choice;
     badge.textContent = choiceLabel(b);
+    setTip(badge, brainChoiceTip(lastBody.id));
     note.textContent = b.note;
     $$(".brain-chip", panel).forEach(function (c) {
       var v = b.models[c.getAttribute("data-brain")] || "Varies";
@@ -561,13 +648,9 @@
 
   // ---------- Pop-ups on Partial and Varies pills ----------
   // One shared role="tooltip" element, positioned fixed so the scrollable matrix containers never clip it.
-  var tipEl = $("#pill-tip");
-  var tipState = { pill: null, pinned: false, timer: 0 };
-  var BRAIN_COLS = [{ id: "choice", label: "brain choice" }].concat(BRAIN_FAMILIES.map(function (f) {
-    return { id: f.id, label: f.id === "other" ? "other models" : f.name };
-  }));
+  // Detail-card and brain-choice pills get theirs from setTip() as they are rendered.
 
-  // Mark every Partial / Varies pill that has an explanation: focusable, with a cue and a key.
+  // Mark every Partial / Varies pill in a table that has an explanation: focusable, with a cue and a key.
   function tagPills(tableSel, rowAttr, cols) {
     var table = $(tableSel);
     if (!table) return;
@@ -578,10 +661,7 @@
         var pill = $(".v.partial, .v.varies, .choice.varies", td);
         var col = cols[i];
         if (!pill || !col || !TIPS[id + ":" + col.id]) return;
-        pill.classList.add("has-tip");
-        pill.setAttribute("tabindex", "0");
-        pill.setAttribute("data-tip", id + ":" + col.id);
-        pill.setAttribute("data-tip-title", body.name + " · " + col.label + ": " + pill.textContent.trim());
+        setTip(pill, { keys: id + ":" + col.id, title: body.name + " · " + col.label + ": " + pill.textContent.trim() });
       });
     });
   }
@@ -616,7 +696,20 @@
     tipState.pinned = !!pinned || (same && tipState.pinned);
     tipEl.innerHTML = "";
     tipEl.appendChild(text("strong", "pill-tip-title", pill.getAttribute("data-tip-title")));
-    tipEl.appendChild(text("span", "pill-tip-body", TIPS[pill.getAttribute("data-tip")]));
+    var entries = tipEntries(pill.getAttribute("data-tip"), pill.getAttribute("data-tip-text"));
+    if (entries.length === 1) {
+      tipEl.appendChild(text("span", "pill-tip-body", entries[0].text));
+    } else {
+      // A detail-card pill that groups several capabilities: one labelled entry each.
+      var list = text("ul", "pill-tip-list");
+      entries.forEach(function (e) {
+        var li = document.createElement("li");
+        li.appendChild(text("strong", "pill-tip-cap", e.label + ": "));
+        li.appendChild(document.createTextNode(e.text));
+        list.appendChild(li);
+      });
+      tipEl.appendChild(list);
+    }
     tipEl.style.left = "0px";
     tipEl.style.top = "0px";
     tipEl.hidden = false;
@@ -647,17 +740,6 @@
   tagPills("#brain-matrix", "data-body", BRAIN_COLS);
 
   if (tipEl) {
-    $$(".has-tip[data-tip]").forEach(function (pill) {
-      pill.addEventListener("mouseenter", function () { showTip(pill, false); });
-      pill.addEventListener("mouseleave", hideSoon);
-      pill.addEventListener("focus", function () { showTip(pill, false); });
-      pill.addEventListener("blur", function () { if (tipState.pill === pill) hideTip(); });
-      // Tap or click pins the pop-up open; a second tap closes it.
-      pill.addEventListener("click", function () {
-        if (tipState.pill === pill && tipState.pinned) hideTip();
-        else showTip(pill, true);
-      });
-    });
     tipEl.addEventListener("mouseenter", function () { window.clearTimeout(tipState.timer); });
     tipEl.addEventListener("mouseleave", hideSoon);
     // Keep focus on the pill when the pop-up itself is pressed.
@@ -676,9 +758,11 @@
     window.addEventListener("resize", placeTip);
   }
 
-  // Deep link "#tip=<row id>:<column id>" opens one pop-up, e.g. for screenshots.
+  // Deep link "#tip=<row id>:<column id>" opens one pop-up, e.g. for screenshots. When the same key
+  // also sits on a detail-card or brain-panel pill, the table pill wins.
   function showLinkedTip(key) {
-    var pill = key ? $('[data-tip="' + key + '"]') : null;
+    var all = key ? $$('[data-tip="' + key + '"]') : [];
+    var pill = all.filter(function (p) { return p.closest("table"); })[0] || all[0];
     if (!pill) return;
     if (pill.scrollIntoView) pill.scrollIntoView({ block: "center", inline: "center" });
     showTip(pill, true);

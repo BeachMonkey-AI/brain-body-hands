@@ -60,6 +60,8 @@ In the brain table, Yes means the family is offered, No means it is not (the bod
 
 Every **Partial** and **Varies** pill in the coding matrix, the agentic matrix and the brain table (including the Varies brain-choice badges) has a short pop-up that says why that cell is Partial or Varies for that product, drawn from the notes and sources behind the tables. Where the reason is not known it says so (depends on plan, setup or version). Yes and No pills have none. The texts live in `TIPS` in `app.js`, keyed `<row-id>:<cap-id>`.
 
+The selected product's detail cards have the same pop-ups on their Partial and Varies pills. A detail-card pill that groups several capabilities (for example "file edit, shell, headless / CI") lists the matrix text for each one, labelled with its capability name; a pill for one capability shows that cell's text. The Varies brain-choice badge in section 2 (`#brain-choice`) and in the detail card's brain line uses the brain table's explanation for that product. The legends and hint lines have no pop-ups.
+
 - Pills with a pop-up show a dotted underline and a small "i" mark.
 - Mouse: hover a pill (the pop-up stays while the pointer moves onto it); click pins it open.
 - Keyboard: the pills are focusable (`tabindex="0"`); focusing one shows its pop-up, Esc closes it.
@@ -79,7 +81,7 @@ Every **Partial** and **Varies** pill in the coding matrix, the agentic matrix a
 - Deep links: `index.html#harness=<id>` preselects a coding harness, `index.html#platform=<id>` preselects an agentic platform, and `#harness=<id>&platform=<id>` does both (the harness then drives the brain panel). The hash follows the selections. Plain anchors such as the skip link's `#body` leave selections alone.
   - Harness ids: `claude-cli`, `claude-code`, `claude-desktop`, `copilot-ide`, `copilot-cli`, `cursor`, `codex-cli`, `gemini-cli`, `grok-build`, `windsurf`.
   - Platform ids: `openclaw`, `hermes`, `meta-muse`, `dots`, `grok-bot`, `lindy`, `letta`. The old id `muse` still works as an alias for `meta-muse` and is rewritten in the hash.
-  - `#tip=<row-id>:<cap-id>` opens one pill pop-up on load, for screenshots, scrolling the pill into view. Row ids are the harness and platform ids above. Cap ids: `file`, `shell`, `browser`, `mcp`, `headless`, `gui`, `voice`, `memory` (coding matrix); `memory`, `schedules`, `channels`, `voice`, `multi`, `identity` (agentic matrix); `choice`, `claude`, `gpt`, `gemini`, `grok`, `other` (brain table). Examples: `#tip=cursor:headless`, `#tip=dots:multi`, `#tip=grok-build:gemini`. It combines with selections, e.g. `#platform=dots&tip=dots:multi`. Only Partial and Varies cells have a pop-up; other keys are ignored.
+  - `#tip=<row-id>:<cap-id>` opens one pill pop-up on load, for screenshots, scrolling the pill into view. Row ids are the harness and platform ids above. Cap ids: `file`, `shell`, `browser`, `mcp`, `headless`, `gui`, `voice`, `memory` (coding matrix); `memory`, `schedules`, `channels`, `voice`, `multi`, `identity` (agentic matrix); `choice`, `claude`, `gpt`, `gemini`, `grok`, `other` (brain table). Examples: `#tip=cursor:headless`, `#tip=dots:multi`, `#tip=grok-build:gemini`. It combines with selections, e.g. `#platform=dots&tip=dots:multi`. Only Partial and Varies cells have a pop-up; other keys are ignored. When the selected product's detail card or brain panel shows a pill with the same key, the table pill opens.
 
 ## Run locally
 
@@ -103,6 +105,7 @@ The self-check uses `node:test` to verify:
 - every harness and platform has a body type, each is listed under the right figure (Partial under both), and the detail card and announcement show it
 - colony membership: it matches the agentic Multi-agent column (every Yes is in, Varies is out, Dots is Partial, Lindy is out), the colony list matches the data with the right Partial markers, and the colony badge is styled
 - a pop-up explanation for every Partial and Varies pill in all three tables (and none for Yes/No), the tooltip's accessibility and positioning hooks (role, `aria-describedby`, focusable pills, hover, focus, tap, tap-elsewhere and Esc handlers, fixed position, viewport clamping) and the `#tip=` deep link
+- pop-ups on the detail-card and brain-choice pills: the self-check has no DOM, so it checks that the render code wires those pills to the shared pop-up helpers, then simulates the detail card of every harness and platform and the brain-choice badge of every body without a DOM, asserting each Partial or Varies pill gets a `data-tip` and a non-empty explanation from `TIPS` (one labelled entry per grouped capability); legends and hint lines stay without pop-ups
 - the Hermes row, its verified cells and its brain data
 - every coding harness and agentic platform has a row with a toggle button, plus a description and notes in `app.js`
 - the matrix columns, one legend value per cell, and every cell matching the verified values

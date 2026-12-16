@@ -536,6 +536,94 @@ test("pill pop-ups are accessible, unclipped and work by hover, focus, tap and E
   assert.match(css, /\.has-tip\b/, "visual cue on pills with details");
 });
 
+// The self-check has no DOM, so the detail cards and the brain-choice badge are checked two ways:
+// statically (the render code wires their pills to the pure helpers) and by a DOM-less simulation
+// that feeds every harness and platform row through the same helpers the render code calls.
+const fnBody = (name) => {
+  const start = appJs.indexOf(`function ${name}(`);
+  assert.ok(start > 0, `${name} in app.js`);
+  const next = appJs.indexOf("\n  function ", start + 10);
+  return appJs.slice(start, next > 0 ? next : undefined);
+};
+
+test("render code: detail-card pills and brain-choice badges get pop-ups from the shared helpers", () => {
+  const card = fnBody("renderCard");
+  assert.match(card, /setTip\(pill, detailPillTip\(id, g\)\)/, "detail-card value pills");
+  assert.match(card, /setTip\(badge, brainChoiceTip\(id\)\)/, "detail-card brain-choice badge");
+  assert.match(card, /groupCaps|summarize\(id\)/, "groups come from the matrix row");
+  const brain = fnBody("renderBrain");
+  assert.match(brain, /setTip\(badge, brainChoiceTip\(lastBody\.id\)\)/, "#brain-choice badge");
+  assert.match(brain, /setTip\(badge, null\)/, "no pop-up on the 'Pick a body' placeholder");
+  const set = fnBody("setTip");
+  for (const a of ['classList.add\\("has-tip"\\)', 'setAttribute\\("tabindex", "0"\\)', 'setAttribute\\("data-tip", tip\\.keys\\)', "wireTip\\(el\\)"]) assert.match(set, new RegExp(a), a);
+  const wire = fnBody("wireTip");
+  for (const ev of ["mouseenter", "mouseleave", "focus", "blur", "click"]) assert.match(wire, new RegExp(`addEventListener\\("${ev}"`), `${ev} on every pill`);
+  assert.match(fnBody("showTip"), /tipEntries\(pill\.getAttribute\("data-tip"\), pill\.getAttribute\("data-tip-text"\)\)/);
+  assert.match(fnBody("showTip"), /setAttribute\("aria-describedby", "pill-tip"\)/);
+  assert.match(fnBody("showLinkedTip"), /closest\("table"\)/, "a deep-linked key opens the table pill first");
+  assert.match(css, /\.pill-tip-list/);
+});
+
+test("legends and hint lines stay without pop-ups", () => {
+  for (const cls of ["legend", "tip-hint"]) {
+    for (const m of html.matchAll(new RegExp(`class="${cls}[^"]*"[\\s\\S]*?</(?:ul|p)>`, "g"))) {
+      assert.doesNotMatch(m[0], /data-tip|tabindex/, `${cls} has no pop-up`);
+    }
+  }
+  assert.doesNotMatch(fnBody("tagPills"), /legend|tip-hint/);
+});
+
+const isTipValue = (v) => v === "Partial" || v === "Varies";
+
+test("simulated detail cards: every Partial/Varies pill for every harness and platform has a pop-up from TIPS", () => {
+  let pills = 0, multi = 0;
+  for (const [rowsOf, caps, data] of [[rows, App.CAPS, App.HARNESSES], [platformRows, App.AGENT_CAPS, App.PLATFORMS]]) {
+    for (const r of rowsOf) {
+      const groups = App.groupCaps(cellsOf(r.body), caps);
+      assert.deepEqual(groups.flatMap((g) => g.caps.map((c) => c.id)).sort(), caps.map((c) => c.id).sort(), `${r.id} every cap grouped once`);
+      for (const g of groups) {
+        const tip = App.detailPillTip(r.id, g);
+        if (!isTipValue(g.value)) { assert.equal(tip, null, `${r.id} ${g.value} has no pop-up`); continue; }
+        pills++;
+        assert.ok(tip && tip.keys, `${r.id} ${g.value} pill has data-tip`);
+        const keys = tip.keys.split(" ");
+        assert.deepEqual(keys, g.caps.map((c) => `${r.id}:${c.id}`), `${r.id} ${g.value}: one key per listed capability`);
+        const entries = App.tipEntries(tip.keys);
+        assert.equal(entries.length, g.caps.length, `${r.id} ${g.value}: one entry per capability`);
+        entries.forEach((e, i) => {
+          assert.ok(e.text.length > 0, `${e.key} non-empty`);
+          assert.equal(e.text, App.TIPS[e.key], `${e.key} text is the matrix text`);
+          assert.equal(e.label, g.caps[i].label, `${e.key} labelled with its capability`);
+        });
+        assert.equal(tip.title, `${data[r.id].name} · ${g.caps.map((c) => c.label).join(", ")}: ${g.value}`);
+        if (keys.length > 1) multi++;
+      }
+    }
+  }
+  assert.ok(pills >= 15, `found ${pills} detail-card pills`);
+  assert.ok(multi >= 1, "at least one grouped pill");
+  const desk = App.groupCaps(cellsOf(rows.find((r) => r.id === "claude-desktop").body), App.CAPS).find((g) => g.value === "Partial");
+  assert.equal(App.detailPillTip("claude-desktop", desk).title, "Claude desktop app · file edit, shell, headless / CI: Partial");
+  const dots = App.groupCaps(cellsOf(platformRows.find((r) => r.id === "dots").body), App.AGENT_CAPS).find((g) => g.value === "Partial");
+  assert.deepEqual(App.tipEntries(App.detailPillTip("dots", dots).keys).map((e) => e.text), [App.TIPS["dots:multi"]], "single-cap pill uses that cell's text");
+});
+
+test("simulated brain-choice badges: Varies badges use the brain table's explanation, others have none", () => {
+  for (const id of ALL_BODIES) {
+    const b = App.BRAINS[id];
+    const tip = App.brainChoiceTip(id);
+    if (b.choice !== "varies") { assert.equal(tip, null, `${id} ${App.choiceLabel(b)} badge has no pop-up`); continue; }
+    assert.equal(tip.keys, `${id}:choice`);
+    assert.ok(PILL_KEYS.includes(tip.keys), `${id} badge key matches its brain-table pill`);
+    const entries = App.tipEntries(tip.keys, tip.text);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].text, App.TIPS[`${id}:choice`], `${id} badge uses the brain-table text`);
+    assert.ok(entries[0].text.includes(b.note), `${id} text matches the note shown beside the badge`);
+    assert.match(tip.title, /brain choice: Varies$/);
+  }
+  assert.equal(App.tipEntries("x:choice", "Shown note.")[0].text, "Shown note.", "fallback to the shown note when no TIPS entry exists");
+});
+
 test("deep link #tip=<row>:<column> opens a pop-up and is documented", () => {
   assert.equal(App.parseHash("#tip=cursor:headless", "").tip, "cursor:headless");
   assert.equal(App.parseHash("#tip=cursor%3Aheadless", "").tip, "cursor:headless");
