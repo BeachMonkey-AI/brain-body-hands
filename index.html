@@ -95,6 +95,7 @@
             <ul class="bt-list" id="bt-list-simple" aria-label="Simple chat bodies">
               <li class="bt-static">Plain chat in any chat app</li>
               <li><button type="button" class="type-btn" data-kind="harness" data-body="claude-desktop" aria-pressed="false">Claude desktop app <span class="btype partial">Partial</span></button></li>
+              <li><button type="button" class="type-btn" data-kind="harness" data-body="grok-app" aria-pressed="false">Grok chat app</button></li>
               <li><button type="button" class="type-btn" data-kind="harness" data-body="copilot-ide" aria-pressed="false">GitHub Copilot (IDE) <span class="btype partial">Partial</span></button></li>
             </ul>
           </figcaption>
@@ -203,7 +204,7 @@
       </div>
 
       <h3 class="subhead" id="coding-title">Coding harnesses</h3>
-      <p class="sub-intro">Harnesses that work on files and code when you call them. Select a harness to highlight it, see its details and show its brain options in section 2.</p>
+      <p class="sub-intro">Harnesses that work on files and code when you call them, with two chat apps for comparison: the Claude desktop app and the Grok chat app (xAI's consumer chat, not Grok Build). Select a harness to highlight it, see its details and show its brain options in section 2.</p>
 
       <p class="scroll-cue" id="scroll-cue"><span aria-hidden="true">&harr;</span> Swipe or scroll sideways to see every column.</p>
       <div class="matrix-scroll" id="matrix-scroll" role="region" aria-labelledby="matrix-caption" tabindex="0">
@@ -234,6 +235,10 @@
             <tr data-harness="claude-desktop">
               <th scope="row"><button type="button" class="harness-btn" data-harness="claude-desktop" aria-pressed="false"><span class="h-name">Claude desktop app</span><span class="h-vendor">Anthropic</span></button></th>
               <td><span class="v partial">Partial</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td><td><span class="v yes">Yes</span></td>
+            </tr>
+            <tr data-harness="grok-app">
+              <th scope="row"><button type="button" class="harness-btn" data-harness="grok-app" aria-pressed="false"><span class="h-name">Grok chat app</span><span class="h-vendor">xAI</span></button></th>
+              <td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v varies">Varies</span></td><td><span class="v partial">Partial</span></td><td><span class="v yes">Yes</span></td><td><span class="v varies">Varies</span></td>
             </tr>
             <tr data-harness="copilot-ide">
               <th scope="row"><button type="button" class="harness-btn" data-harness="copilot-ide" aria-pressed="false"><span class="h-name">GitHub Copilot (IDE)</span><span class="h-vendor">GitHub</span></button></th>
@@ -412,6 +417,10 @@
             <tr data-kind="harness" data-body="claude-desktop">
               <th scope="row"><button type="button" class="harness-btn body-btn" data-kind="harness" data-body="claude-desktop" aria-pressed="false"><span class="h-name">Claude desktop app</span><span class="h-vendor">Anthropic</span></button></th>
               <td><span class="choice locked">Locked to Anthropic</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td>
+            </tr>
+            <tr data-kind="harness" data-body="grok-app">
+              <th scope="row"><button type="button" class="harness-btn body-btn" data-kind="harness" data-body="grok-app" aria-pressed="false"><span class="h-name">Grok chat app</span><span class="h-vendor">xAI</span></button></th>
+              <td><span class="choice locked">Locked to xAI</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v no">No</span></td><td><span class="v yes">Yes</span></td><td><span class="v no">No</span></td>
             </tr>
             <tr data-kind="harness" data-body="copilot-ide">
               <th scope="row"><button type="button" class="harness-btn body-btn" data-kind="harness" data-body="copilot-ide" aria-pressed="false"><span class="h-name">GitHub Copilot (IDE)</span><span class="h-vendor">GitHub</span></button></th>

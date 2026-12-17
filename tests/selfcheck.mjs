@@ -84,6 +84,7 @@ const REQUIRED_HARNESSES = {
   "claude-cli": /Claude CLI/,
   "claude-code": /Claude Code/,
   "claude-desktop": /Claude desktop app/,
+  "grok-app": /Grok chat app/,
   "copilot-ide": /GitHub Copilot \(IDE\)/,
   "copilot-cli": /Copilot CLI/,
   "cursor": /Cursor/,
@@ -162,7 +163,9 @@ test("section 1 has the Coding harnesses and Agentic harnesses sub-headings, in 
   assert.ok(agentic < agentMatrix, "agentic matrix sits under Agentic harnesses");
 });
 
-test("coding matrix harness list is unchanged", () => {
+test("coding matrix harness list, with the Grok chat app next to the Claude desktop app", () => {
+  const ids = rows.map((r) => r.id);
+  assert.equal(ids.indexOf("grok-app"), ids.indexOf("claude-desktop") + 1, "grok-app sits right after claude-desktop");
   assert.deepEqual(rows.map((r) => r.id), Object.keys(REQUIRED_HARNESSES));
   assert.deepEqual(Object.keys(App.HARNESSES), Object.keys(REQUIRED_HARNESSES));
 });
@@ -255,6 +258,7 @@ const EXPECTED_CODING = {
   "claude-cli":     ["Yes", "Yes", "Partial", "Yes", "Yes", "No", "No", "Yes"],
   "claude-code":    ["Yes", "Yes", "Partial", "Yes", "Yes", "Partial", "Varies", "Yes"],
   "claude-desktop": ["Partial", "Partial", "Yes", "Yes", "Partial", "Yes", "Yes", "Yes"],
+  "grok-app":       ["No", "No", "Partial", "Yes", "Varies", "Partial", "Yes", "Varies"],
   "copilot-ide":    ["Yes", "Yes", "Partial", "Yes", "Partial", "Yes", "Partial", "Yes"],
   "copilot-cli":    ["Yes", "Yes", "Partial", "Yes", "Yes", "No", "Yes", "Yes"],
   "cursor":         ["Yes", "Yes", "Yes", "Yes", "Partial", "Yes", "Yes", "Yes"],
@@ -315,6 +319,7 @@ test("brain availability per body: lock-in and multi-model harnesses", () => {
   };
   for (const id of ["claude-cli", "claude-code", "claude-desktop"]) lockedTo(id, "Anthropic", "claude");
   lockedTo("codex-cli", "OpenAI", "gpt");
+  lockedTo("grok-app", "xAI", "grok");
   lockedTo("gemini-cli", "Google", "gemini");
   for (const id of ["cursor", "copilot-ide", "copilot-cli"]) {
     assert.equal(App.BRAINS[id].choice, "multi", `${id} is multi-model`);
@@ -657,6 +662,47 @@ test("every harness and platform has a body type, shown under its figure and in 
   assert.match(appJs, /detail-type/);
   assert.match(appJs, /Body type: /, "the live announcement names the body type");
   assert.match(css, /\.btype\.partial/);
+});
+
+test("Grok chat app: its own row, distinct from Grok Build and Grok Bot, with pop-ups and deep links", () => {
+  const H = App.HARNESSES["grok-app"];
+  assert.equal(H.name, "Grok chat app");
+  assert.match(H.description, /not Grok Build \(xAI's coding agent\) or Grok Bot \(the multi-agent flock platform\)/);
+  assert.ok(!App.PLATFORMS["grok-app"], "not an agentic platform");
+  assert.notEqual(App.HARNESSES["grok-build"].name, H.name);
+  assert.equal(App.PLATFORMS["grok-bot"].name, "Grok Bot");
+  const row = rows.find((r) => r.id === "grok-app");
+  assert.match(buttonText(row.body), /^Grok chat app xAI$/);
+  // Body type: simple chat body, listed only under the simple figure.
+  assert.equal(App.BODY_TYPES["grok-app"], "simple");
+  assert.ok(!App.COLONY["grok-app"]);
+  const list = (type) => { const s = html.indexOf(`id="bt-list-${type}"`); return html.slice(s, html.indexOf("</ul>", s)); };
+  assert.match(list("simple"), /data-kind="harness" data-body="grok-app" aria-pressed="false">Grok chat app<\/button>/);
+  assert.doesNotMatch(list("agentic") + list("colony"), /grok-app/);
+  // Brain table row and data.
+  const brain = sectionHtml("brain");
+  assert.match(brain, /<tr data-kind="harness" data-body="grok-app">[\s\S]*?<span class="choice locked">Locked to xAI<\/span>/);
+  assert.equal(App.choiceLabel(App.BRAINS["grok-app"]), "Locked to xAI");
+  assert.equal(App.brainChoiceTip("grok-app"), null, "a locked badge has no pop-up");
+  // Every Partial / Varies cell has a pop-up, in the matrix and in the detail card.
+  const caps = App.CAPS.map((c) => c.id);
+  const tipCaps = EXPECTED_CODING["grok-app"].map((v, i) => (isTipValue(v) ? caps[i] : null)).filter(Boolean);
+  assert.deepEqual(tipCaps, ["browser", "headless", "gui", "memory"]);
+  assert.deepEqual(Object.keys(App.TIPS).filter((k) => k.startsWith("grok-app:")).sort(), tipCaps.map((c) => `grok-app:${c}`).sort());
+  for (const c of tipCaps) assert.ok(PILL_KEYS.includes(`grok-app:${c}`), `${c} pill in the matrix`);
+  for (const c of ["headless", "memory"]) assert.match(App.TIPS[`grok-app:${c}`], /Depends on plan, setup or version/);
+  for (const k of Object.keys(App.TIPS).filter((k) => k.startsWith("grok-app:"))) assert.doesNotMatch(App.TIPS[k], /Grok Build['’]s|Grok Bot['’]s/);
+  const groups = App.groupCaps(cellsOf(row.body), App.CAPS);
+  assert.equal(App.detailPillTip("grok-app", groups.find((g) => g.value === "Partial")).title, "Grok chat app · browser, desktop GUI: Partial");
+  assert.equal(App.detailPillTip("grok-app", groups.find((g) => g.value === "Varies")).title, "Grok chat app · headless / CI, memory: Varies");
+  // MCP is Yes (custom MCP connectors at grok.com/connectors) and shell is No, so neither has a pop-up.
+  for (const c of ["mcp", "shell"]) assert.equal(App.parseHash(`#tip=grok-app:${c}`, "").tip, null, `${c} has no pop-up`);
+  assert.match(H.notes, /custom MCP/);
+  // Deep links.
+  assert.deepEqual(App.parseHash("#harness=grok-app", ""), { harness: "grok-app", platform: null, aliased: false, tip: null });
+  for (const c of tipCaps) assert.equal(App.parseHash(`#tip=grok-app:${c}`, "").tip, `grok-app:${c}`);
+  assert.equal(App.parseHash("#tip=grok-app:voice", "").tip, null, "Yes cell has no pop-up");
+  assert.match(read("README.md"), /Grok chat app/);
 });
 
 test("Hermes is a verified agentic platform row", () => {

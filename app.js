@@ -31,6 +31,11 @@
       description: "Anthropic's Claude app for Windows and macOS: chat, projects, connectors and local MCP servers, plus voice and Cowork.",
       notes: "Cowork uses a browser built into the app by default (or Chrome through Claude in Chrome), so browser is Yes; computer use depends on plan and settings. Cowork cloud and scheduled tasks keep running unattended, so headless is Partial. File and shell reach depend on connected folders and on Claude Code inside the app, so they stay Partial."
     },
+    "grok-app": {
+      name: "Grok chat app",
+      description: "xAI's consumer Grok chat app: grok.com on the web, the iOS and Android apps, and Grok inside X. It is not Grok Build (xAI's coding agent) or Grok Bot (the multi-agent flock platform).",
+      notes: "A chat body compared here with the Claude desktop app. The official FAQ and app listing describe chat with file and image upload, deep research on the web and X, image and video generation, and a real-time voice mode. Connectors are available to all Grok users, including custom MCP servers added at grok.com/connectors (Business and Enterprise members need an admin to provision them first), so MCP is Yes. No shell or terminal is documented: the FAQ only says Grok can debug or run code in files you upload, so shell is No. File editing moved to Grok Build when Grok Studio was retired, and routines belong to Grok Bot, so neither counts here. Memory and unattended runs were not confirmed, so they are Varies."
+    },
     "copilot-ide": {
       name: "GitHub Copilot (IDE)",
       description: "Copilot inside VS Code, Visual Studio, JetBrains and other editors, with chat, multi-file edits and agent mode.",
@@ -149,6 +154,7 @@
     "claude-cli": locked("Anthropic", "claude", CLAUDE_ONLY),
     "claude-code": locked("Anthropic", "claude", CLAUDE_ONLY + " Pick one with /model."),
     "claude-desktop": locked("Anthropic", "claude", "Claude models only."),
+    "grok-app": locked("xAI", "grok", "Grok models only: it is xAI's own Grok assistant, and its FAQ and app listing name no other vendor's models."),
     "copilot-ide": multi(ALL, "Pick from Claude, GPT, Gemini and Grok models, plus others such as Microsoft MAI and Kimi. What you see depends on plan and admin policy."),
     "copilot-cli": multi(ALL, "Switch with /model or --model between Claude, GPT, Gemini and Grok models, plus others. What you see depends on plan and admin policy."),
     "cursor": multi(ALL, "Frontier models from Anthropic, OpenAI, Google and xAI, plus Cursor's own models."),
@@ -173,6 +179,7 @@
     "claude-cli": "agentic",
     "claude-code": "agentic",
     "claude-desktop": "partial",
+    "grok-app": "simple",      // chat, voice and research; agent features live in Grok Build and Grok Bot
     "copilot-ide": "partial",
     "copilot-cli": "agentic",
     "cursor": "agentic",
@@ -214,6 +221,10 @@
     "claude-desktop:file": "File edits depend on the folders you connect and on Claude Code inside the app.",
     "claude-desktop:shell": "Shell access depends on Claude Code inside the app and on your settings.",
     "claude-desktop:headless": "No headless command line, but Cowork cloud and scheduled tasks keep running unattended.",
+    "grok-app:browser": "It researches the web and X for you, but no agent that drives a browser was found in the official sources.",
+    "grok-app:headless": "No command line or unattended runs were found for the chat app; background routines belong to Grok Bot. Depends on plan, setup or version.",
+    "grok-app:gui": "A graphical app on the web (grok.com in a Chrome or Chromium browser), iPhone, iPad and Android, but no native macOS or Windows app was found.",
+    "grok-app:memory": "Memory across chats was not confirmed in the FAQ or app listing; voice mode carries earlier messages only within the same chat. Depends on plan, setup or version.",
     "copilot-ide:browser": "Limited or indirect, for example through an MCP server or an extension. " + UNKNOWN,
     "copilot-ide:headless": "The IDE is interactive. Headless work happens in the separate Copilot coding agent on GitHub.",
     "copilot-ide:voice": "Depends on the editor, plan, setup or version; not confirmed for every editor.",
